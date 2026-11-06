@@ -113,9 +113,9 @@ MonoBehaviour:
     Note: Driftwood (Timber)
     Prefab: {fileID: 3059600125008029049, guid: 6382ecb43018daf48bc6671d9ac92dc0, type: 3}
     Material: {fileID: 0}
-    Offset: {x: -0.12878029, y: 0.5037576, z: -0.056708116}
+    Offset: {x: -0.12878087, y: 0.5037571, z: -0.056703378}
     Rotation: {x: 0, y: 90, z: 0}
-    Scale: 0.7190863
+    Scale: 0.7190856
     KeepPlaceholder: 0
   - Key: gather:EmberMoss
     Note: EmberMoss (Ember Moss)
@@ -309,6 +309,14 @@ MonoBehaviour:
     Rotation: {x: 0, y: 0, z: 0}
     Scale: 2.0231185
     KeepPlaceholder: 0
+  - Key: piece:owl_perch
+    Note: Owl Perch
+    Prefab: {fileID: 0}
+    Material: {fileID: 0}
+    Offset: {x: 0, y: 0, z: 0}
+    Rotation: {x: 0, y: 0, z: 0}
+    Scale: 1
+    KeepPlaceholder: 0
   - Key: piece:planter
     Note: Herb Planter
     Prefab: {fileID: 3629233181794207007, guid: 51345c9ab62afd04d86a951a665d6274, type: 3}
@@ -412,6 +420,14 @@ MonoBehaviour:
     Offset: {x: 1.02, y: 0, z: 0}
     Rotation: {x: 0, y: 0, z: 0}
     Scale: 0.81600237
+    KeepPlaceholder: 0
+  - Key: piece:washtub
+    Note: Seashell Washtub
+    Prefab: {fileID: 0}
+    Material: {fileID: 0}
+    Offset: {x: 0, y: 0, z: 0}
+    Rotation: {x: 0, y: 0, z: 0}
+    Scale: 1
     KeepPlaceholder: 0
   - Key: prop:alchemy-bench
     Note: 'Alchemy bench dressing: table, shelf and awning (cauldron, fire, mortar

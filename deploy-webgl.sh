@@ -27,10 +27,19 @@ else
 	git -C "$STAGING" remote add origin "$(git -C "$ROOT" remote get-url origin)"
 fi
 
-# Keep earlier builds' hash-named files in Build/: browsers may hold a cached index.html for ten minutes
-# that still points at them
+# Keep the outgoing build's hash-named files in Build/, because browsers may hold a cached index.html for ten
+# minutes that still points at them. Nothing older: every build is around 60 MB, and a site that keeps growing
+# ends up timing out in the Pages deployment
+KEEP="$(grep -oE '[0-9a-f]{32}\.[a-zA-Z.]+' "$STAGING/index.html" 2>/dev/null | sort -u || true)"
+
 find "$STAGING" -mindepth 1 -maxdepth 1 ! -name .git ! -name Build -exec rm -rf {} +
-find "$STAGING/Build" -name 'WebGL.*' -delete 2>/dev/null || true
+
+if [[ -d "$STAGING/Build" ]]; then
+	for file in "$STAGING"/Build/*; do
+		grep -qxF "$(basename "$file")" <<<"$KEEP" || rm -f "$file"
+	done
+fi
+
 cp -R "$BUILD/." "$STAGING/"
 
 # Pages serves LFS files as pointers, so keep every file of the site in plain git

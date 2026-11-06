@@ -130,34 +130,35 @@ Others are met out in the world and ask for something before they move in. At ho
 
 ### Earning a companion
 
-Companions are being moved from a single gift to a chain of quests, so the loop becomes: explore, find a book, find its author, earn them through several quests, and they move in. Bramble works this way now; the rest are planned below and still ask for their old gift.
+Companions are earned through a chain of quests, so the loop is: explore, find a book, find its author, earn them through several quests, and they move in.
 
-* **A book leads to them.** They can't be found until their storybook has been read; a note in the back says where to look.
+* **A book leads to them.** They can't be found until their storybook has been read; a note in the back says where to look. Pip is the exception: the tutorial sends you to Pip, so Pip's short chain teaches the system.
+* **Build steps want your own work.** The starter hut's rug, planters and lamp don't count.
 * **Each step is asked in person.** Doing something early still counts, but it has to be handed in, so each step means a trip back to them. Steps show on the HUD and in the journal (J), which hides what's still to come.
 * **Bramble's chain:** read *Eye of Newt* (western shore) → find her spectacles in the shade beyond the Old Oak → conjure a Woven Rug at home → shift the boulder from her burrow with Levitate (Aer + Forma) → brew a Leaping Tonic and bring her one → climb the Old Oak for the acorn in its nest.
 * **The Old Oak** is the first platforming trial. A bounce mushroom starts it, branches spiral up the trunk, one branch glides, and one 3.9 m gap is beyond a double jump (about 3 m) without a Leaping Tonic. The branches are too tangled to fly through. Lanterns mark checkpoints. A fall leaves you on the ground, free to walk away (to brew a tonic, say); the lantern at the foot of the oak will lift you back to the last one you landed on if you ask it.
 
-| Companion | Book | Find | Build | Spell challenge | Potion | Trial | Status |
-| --------- | ---- | ---- | ----- | --------------- | ------ | ----- | ------ |
-| Pip (short, teaches the system) | The Silver Spellbook | 3 Glowcaps | Herb planter | - | - | - | Planned |
-| Bramble | Eye of Newt | Her spectacles | Woven Rug | Levitate a boulder from her door | Leaping Tonic | The Old Oak | **Done** |
-| Ember | The Lantern Under the Hill | Her lantern | Crystal lamp | Wisp, to reveal a hidden way | Glimmer Draught | A climb up a dark cave shaft | Planned |
-| Hoot | The Owl Who Counted Stars (moved somewhere earlier) | A star chart page | Rooftop perch (new) | Gust, against the wind | Swiftness Brew | The spire's upper route | Planned |
-| Tilly | Bubble Witch | Her shell keepsake and pearls | Washtub (new) | Bubble or Rain Call | Skyward Draught | Timed hops across the sea stacks | Planned |
-| Nova | The Claw of the Phoenix | Stardust, at night | Telescope | Blink | A brew to be chosen | Night-only constellation platforms | Planned |
+| Companion | Book | Find | Build | Spell challenge | Potion | Trial |
+| --------- | ---- | ---- | ----- | --------------- | ------ | ----- |
+| Pip (short) | None | 3 Glowcaps | Herb Planter | - | - | - |
+| Bramble | Eye of Newt | Her spectacles | Woven Rug | Levitate a boulder from her door | Leaping Tonic | The Old Oak: one gap needs the tonic |
+| Ember | The Lantern Under the Hill | Her lantern (top of the trial) | Crystal Lamp | Wisp: stones in the Chimney appear by its light | Glimmer Draught | Ember's Chimney: a rock hollow east of the cave, with ledges spiralling up the inside |
+| Hoot | The Owl Who Counted Stars (now on a spire step) | A star chart page, on the last sea stack | Owl Perch (new) | Gust: blow the thundercloud off his nest | Swiftness Brew | The Owl's Stair: stones over the sky island, one gliding, for his star lens |
+| Tilly | Bubble Witch | Her shell, on the reef rocks | Seashell Washtub (new) | Bubble: up the old lighthouse rock to relight Pearl's lamp | Skyward Draught | Tide stones off the west beach, which sink in turn, for Pearl's bell |
+| Nova | The Claw of the Phoenix | 4 Stardust, after dark | Telescope | Blink: across to the Comet Nook | Starlight Cordial (new; her scroll is on the ridge) | The constellation over the ridge, solid only at night, for a fallen star |
+
+The chains pull on each other: Ember's draught is Pip's recipe, Tilly's is Hoot's. Each trial has a light that carries you back after a fall, and none can be flown (the broom still works on the sky island and the ridge themselves, below the trial).
 
 Still to do alongside these: slower gathering (fewer nodes, longer respawns, dearer home levels, rarer materials further out).
 
-| Companion | Found | Wants | Shares |
-| --------- | ----- | ----- | ------ |
-| Pip the Frog | Pond | 3 Glowcaps | Glimmer Draught |
-| Bramble the Hedgehog | Forest, once *Eye of Newt* is read | Her quest chain, below | Featherfall Elixir |
-| Hoot the Owl | Sky island | A Swiftness Brew | Skyward Draught |
-| Ember the Fox Spirit | Crystal cave | A Glimmer Draught | A hint about Wisp |
-| Tilly the Turtle | Tidewater Isle | 3 Pearls | Seafoam Draught |
-| Nova the Star Sprite (nocturnal) | Starfall Ridge | 4 Stardust | A hint about Blink |
-
-Ember needs a potion only Pip can teach you, and Hoot needs you to brew, so the companions pull you through the other systems.
+| Companion | Found | Shares |
+| --------- | ----- | ------ |
+| Pip the Frog | Pond | Glimmer Draught |
+| Bramble the Hedgehog | Forest | Featherfall Elixir |
+| Hoot the Owl | Sky island | Skyward Draught |
+| Ember the Fox Spirit | Crystal cave | - |
+| Tilly the Turtle | Tidewater Isle | Seafoam Draught |
+| Nova the Star Sprite (nocturnal) | Starfall Ridge | - |
 
 ## Storybooks
 
@@ -169,7 +170,7 @@ Six short stories float open at waist height around the world, one in each area,
 | Eye of Newt | Bramble Underleaf | The western shore, where the grass meets the sand |
 | Bubble Witch | Tilly | On top of the middle sea stack, halfway to Tidewater |
 | The Claw of the Phoenix | Anonymous | The hidden isle floating above the southern hills |
-| The Owl Who Counted Stars | Hoot | The Comet Nook past Starfall Ridge (Blink only) |
+| The Owl Who Counted Stars | Hoot | On a step partway up the sky spire |
 | The Lantern Under the Hill | Ember | The hollow behind the southernmost hill |
 
 ## Ideas for later

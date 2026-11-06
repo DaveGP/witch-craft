@@ -20,17 +20,40 @@ MonoBehaviour:
   Nocturnal: 0
   Greeting: '"Ribbit! Oh! A witch! I''ve always wanted to live somewhere with a roof.
     Ponds are so... damp."'
-  Plea: '"If you brought me three Glowcaps, I''d hop right over to your house. They
-    make the best night-lights."'
+  Plea: '"I''d hop right over to your house, if you''d have me. I''d just need a
+    couple of things. Frogs are very particular."'
   RecruitGift:
     Item: {fileID: 11400000, guid: 9d00bc4df6797461caef1fd0506496c1, type: 2}
     Amount: 3
   MoveInLine: '"Ribbit-ribbit! Wait for me, I''ll catch up. Probably. Frogs are not
     fast walkers."'
   RevealBook: {fileID: 0}
-  Whereabouts: 
-  Quests: []
-  Expectant: 
+  Whereabouts: by the lily pads at the pond, to the west
+  Quests:
+  - Objective: Bring Pip three Glowcaps (they glow in shady spots)
+    Ask: '"Three Glowcaps would do it. They glow in shady places, and I can''t sleep
+      without a night-light. Don''t tell the newts."'
+    Offer: Give Pip three Glowcaps
+    Thanks: '"Oh, they''re perfect. Look at them. I''ve named this one Gerald."'
+    Needs:
+      Item: {fileID: 11400000, guid: 9d00bc4df6797461caef1fd0506496c1, type: 2}
+      Amount: 3
+    Piece: {fileID: 0}
+    Goal: 
+  - Objective: Conjure a Herb Planter of your own at home (clay comes from the pond
+      bank)
+    Ask: '"One last thing. Your garden needs something a frog can sit in. Damp, but
+      not pond damp. A Herb Planter that you made yourself, with your own spell.
+      Then I''ll come, I promise."'
+    Offer: Tell Pip about the planter
+    Thanks: '"A planter of my very own! Damp, but not too damp. You''ve thought of
+      everything."'
+    Needs:
+      Item: {fileID: 0}
+      Amount: 1
+    Piece: {fileID: 11400000, guid: a1fcdf18e97a94bbe8027157986b3f79, type: 2}
+    Goal: 
+  Expectant: '"Ooh! Ooh! Is it for me? Is it? Ribbit?"'
   ChatLines:
   - '"Did you know lily pads are just pond plates?"'
   - '"I counted the stars last night. I got to eleven and fell asleep."'

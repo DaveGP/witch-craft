@@ -8,7 +8,9 @@ namespace World
 	{
 		[SerializeField] private TrialCourse course;
 
-		public string Prompt => "Ride the wind up to the last lantern";
+		[SerializeField] private string prompt = "Ride the wind up to the last lantern";
+
+		public string Prompt => prompt;
 
 		public bool CanInteract => course.Reached >= 0;
 

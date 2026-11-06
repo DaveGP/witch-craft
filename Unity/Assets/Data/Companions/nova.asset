@@ -19,17 +19,78 @@ MonoBehaviour:
   Prefab: {fileID: 4339307824995382180, guid: 6564c8aa670524894a7471b3f6461b7b, type: 3}
   Nocturnal: 1
   Greeting: '"Twinkle! A visitor from all the way down there? Nobody visits!"'
-  Plea: '"My light''s been fading lately. Four pinches of stardust would brighten
-    me right up. It only settles up here after dark."'
+  Plea: '"I''d love to come and live somewhere with people in it! But there''s lots
+    to do first. Lots and lots!"'
   RecruitGift:
     Item: {fileID: 11400000, guid: 0b8a6bce99c824808bc2410cdba3d0d6, type: 2}
     Amount: 4
   MoveInLine: '"Ooh, a real house, with a roof to sit on! I''ll shine for you every
     night."'
-  RevealBook: {fileID: 0}
-  Whereabouts: 
-  Quests: []
-  Expectant: 
+  RevealBook: {fileID: 11400000, guid: 0d887f42e71c24456893328c7500f820, type: 2}
+  Whereabouts: high on Starfall Ridge, above Tidewater, best visited after dark
+  Quests:
+  - Objective: Scoop up four pinches of stardust on Starfall Ridge, after dark
+    Ask: '"You found the Phoenix story! I left it there for someone clever. My light''s
+      been fading, though, so first things first: four pinches of stardust. It only
+      settles up here after dark."'
+    Offer: Give Nova the stardust
+    Thanks: '"Mmm. Oh, that''s so much better. Am I glowing? I''m glowing."'
+    Needs:
+      Item: {fileID: 11400000, guid: 0b8a6bce99c824808bc2410cdba3d0d6, type: 2}
+      Amount: 4
+    Piece: {fileID: 0}
+    Goal: 
+  - Objective: Conjure a Telescope at home (home level 2)
+    Ask: '"I''ve looked at your house from the top. Now I want to look at the top
+      from your house! Build a telescope, for the other side of the stars. You''ll
+      need a grown-up home for that, and a bit of stardust."'
+    Offer: Tell Nova about the telescope
+    Thanks: '"Which way up does it go? Don''t tell me. I want to be surprised."'
+    Needs:
+      Item: {fileID: 0}
+      Amount: 1
+    Piece: {fileID: 11400000, guid: 42267a2d817de4ad9a06676ccb2df001, type: 2}
+    Goal: 
+  - Objective: Blink across to the Comet Nook, beyond the Astra isle (inscribe Astra
+      + Motus)
+    Ask: '"Now try my favourite thing! Astra and Motus make a star''s quick step,
+      and the Comet Nook is just the place for it, that scrap of rock past the Astra
+      isle. Run, jump, and step through the air. If you get there, shout. I''ll hear."'
+    Offer: Tell Nova you reached the Nook
+    Thanks: '"I heard! Everybody heard! Well done, you! Stars don''t walk, you know.
+      We sort of... do that."'
+    Needs:
+      Item: {fileID: 0}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: nova_comet
+  - Objective: Brew a Starlight Cordial and bring Nova one (her recipe is the scroll
+      by her isle's edge)
+    Ask: '"I''ll be leaving the sky, so I''ll need something to remember it by. There''s
+      a scroll of mine over there with the Starlight Cordial on it. Moon Dew, ground
+      stardust, a Moonpetal. Bring me a bottle and I''ll keep it by the window."'
+    Offer: Give Nova a Starlight Cordial
+    Thanks: '"It tastes of the top of the sky! And a little of Tuesday."'
+    Needs:
+      Item: {fileID: 11400000, guid: 6c94d9e8dfa7d4f1382bd0adb8789eae, type: 2}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: 
+  - Objective: Climb the constellation over the ridge at night, and catch the fallen
+      star at its tip
+    Ask: '"Last one, and it''s the best one. After dark, the stars over this ridge
+      come low enough to stand on. Climb them, right to the tip of the Ladle, where
+      a little star has fallen and got stuck. They go out at dawn, so don''t dawdle.
+      Bring it to me and I''ll come home with you."'
+    Offer: Give Nova the fallen star
+    Thanks: '"You got it! It''s all right, little one. Oh, she''s fine. Ooh, a real
+      house, with a roof to sit on!"'
+    Needs:
+      Item: {fileID: 11400000, guid: edf5caf785e8b44dfb8a17b00fce973f, type: 2}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: 
+  Expectant: '"Twinkle! You''re back! Was it good? Is it now? Did you bring it?"'
   ChatLines:
   - '"I can see your house from here. It''s the cosy little light."'
   - '"Stars don''t walk. We sort of... skip."'
@@ -45,5 +106,5 @@ MonoBehaviour:
   - Friendship: 5
     Recipe: {fileID: 0}
     Glyph: {fileID: 0}
-    Line: '"A secret, from one star to another: Astra and Motus together make a star''s
-      quick step. Try it in your spellbook!"'
+    Line: '"I wrote the rest of your name, {name}! It took all night. It''s over
+      the east, if you look up."'

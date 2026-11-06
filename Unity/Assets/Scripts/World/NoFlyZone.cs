@@ -8,6 +8,9 @@ namespace World
 	{
 		[SerializeField] private float radius = 13f;
 
+		[Tooltip("Height above which it applies, for a climb over somewhere that can be flown to")]
+		[SerializeField] private float floor = -1000f;
+
 		[SerializeField] private string message;
 
 		private static readonly List<NoFlyZone> all = new();
@@ -19,7 +22,7 @@ namespace World
 		private void OnDisable() => all.Remove(this);
 
 		/// <summary>
-		/// The zone covering this point, at any height, or null.
+		/// The zone covering this point, or null.
 		/// </summary>
 		public static NoFlyZone At(Vector3 point)
 		{
@@ -27,7 +30,7 @@ namespace World
 			{
 				var flat = new Vector2(point.x - zone.transform.position.x, point.z - zone.transform.position.z);
 
-				if (flat.sqrMagnitude <= zone.radius * zone.radius)
+				if (point.y >= zone.floor && flat.sqrMagnitude <= zone.radius * zone.radius)
 					return zone;
 			}
 

@@ -20,17 +20,84 @@ MonoBehaviour:
   Nocturnal: 0
   Greeting: '"Oh, hello dear. Slowly does it. I''m Tilly. I''ve been sunning myself
     on this beach since before the sea stacks were stacked."'
-  Plea: '"I''ve always fancied a garden to doze in. Bring me three pearls from the
-    giant clams and I''ll make the trip. It may take me a while."'
+  Plea: '"I''ve always fancied a garden to doze in. I''ll make the trip, dear, if
+    you''ll do me a few small kindnesses first. It may take us a while."'
   RecruitGift:
     Item: {fileID: 11400000, guid: 4f1495fa81bf442f9b5cd30c36ecc63d, type: 2}
     Amount: 3
   MoveInLine: '"Off we go then. Don''t wait up, I''ll be there by supper. Possibly
     next supper."'
-  RevealBook: {fileID: 0}
-  Whereabouts: 
-  Quests: []
-  Expectant: 
+  RevealBook: {fileID: 11400000, guid: 491d2ab66b55b447580be69edf7bcb07, type: 2}
+  Whereabouts: on the south beach of Tidewater Isle, across the sea stacks
+  Quests:
+  - Objective: Find Tilly's shell, out on the reef rocks east of Tidewater
+    Ask: '"You''ve read about Pearl, then. Before I go anywhere I''d like my shell,
+      the pink one she gave me. It washed out to the reef, on the stepping rocks
+      to the east. I''d fetch it myself, but it would be next spring by the time
+      I got there."'
+    Offer: Give Tilly her shell
+    Thanks: '"There. Listen to that. You can''t hear it, dear, but I can."'
+    Needs:
+      Item: {fileID: 11400000, guid: e53f563fa67e843a3a90c105d7f1db75, type: 2}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: 
+  - Objective: Conjure a Seashell Washtub at home (a pearl from a giant clam, shells
+      and clay)
+    Ask: '"A turtle can''t live dry, you know. I''d want a proper washtub. Clay,
+      a couple of shells, and a pearl from one of those great clams to keep the water
+      sweet. Conjure me one, dear, and I''ll start thinking about packing."'
+    Offer: Tell Tilly about the washtub
+    Thanks: '"With shells round the edge? Oh, you are a dear. I shall get in it and
+      not get out."'
+    Needs:
+      Item: {fileID: 0}
+      Amount: 1
+    Piece: {fileID: 11400000, guid: 69d05393c6b194bf59ad251fdd79445c, type: 2}
+    Goal: 
+  - Objective: Bubble up the old lighthouse rock and relight Pearl's lamp (inscribe
+      Aqua + Aer; the Aqua shrine is on the reef)
+    Ask: '"One thing I''ve never been able to do. The lamp on the old lighthouse
+      rock, up the beach, has been out since the storm. The sides are too steep for
+      anyone, and the wind won''t let a broom near. Pearl went up in a bubble. Aqua
+      and Air, dear, on one page. Stand close, float up, steer yourself on top and
+      light it for me."'
+    Offer: Tell Tilly the lamp is lit
+    Thanks: '"I saw it from here. I''ve been looking at that rock for a very long
+      time, dear. Thank you. Now let''s say no more about it."'
+    Needs:
+      Item: {fileID: 0}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: tilly_lamp
+  - Objective: Brew a Skyward Draught and bring Tilly one (Hoot shares the recipe
+      once settled in at home)
+    Ask: '"Now then, the journey. I''ve thought about it, and I''ve decided not to
+      walk. A Skyward Draught on the back of your broom ought to do. It''s the owl''s
+      recipe, so you''ll have to be friends with him. I can wait. I''m good at it."'
+    Offer: Give Tilly a Skyward Draught
+    Thanks: '"Goodness, that''s strong. I can see my house from here, and I''ve not
+      moved."'
+    Needs:
+      Item: {fileID: 11400000, guid: 172eb6d2470934873af8eca062aac9c6, type: 2}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: 
+  - Objective: Hop the tide stones west of the beach and fetch Pearl's bell (they
+      sink, so keep moving)
+    Ask: '"Last thing, and then I''m yours. Pearl''s bell is on the rock off the
+      west beach. You get there by the tide stones, which come up and go down, one
+      after the other, and don''t wait for anybody. Hurrying is for crabs, as a rule.
+      This is the exception."'
+    Offer: Give Tilly the bell
+    Thanks: '"Oh, it still rings. There now. I''m ready, dear. I''ve been ready for
+      ages, really."'
+    Needs:
+      Item: {fileID: 11400000, guid: 4fdaa1a70c1864768bfba40ac794ed5b, type: 2}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: 
+  Expectant: '"There you are, dear. No hurry. Take your time. I do."'
   ChatLines:
   - '"Hurrying is for crabs."'
   - '"{name}, dear, you do far too much. Sit down for a century or so."'

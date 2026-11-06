@@ -32,6 +32,11 @@ namespace Home.Interfaces
 		bool Has(BuildPieceDefinition piece);
 
 		/// <summary>
+		/// Whether the witch has built one of these herself, as opposed to one that came with the starter hut.
+		/// </summary>
+		bool HasBuilt(BuildPieceDefinition piece);
+
+		/// <summary>
 		/// Everything built, in the order it was placed.
 		/// </summary>
 		IReadOnlyList<PlacedPiece> Pieces { get; }

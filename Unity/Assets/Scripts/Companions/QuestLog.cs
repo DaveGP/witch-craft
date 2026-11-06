@@ -81,7 +81,7 @@ namespace Companions
 			if (step.Needs?.Item != null && inventory.Count(step.Needs.Item) < step.Needs.Amount)
 				return false;
 
-			if (step.Piece != null && ServiceLocator.Get<IHomeService>()?.Has(step.Piece) != true)
+			if (step.Piece != null && ServiceLocator.Get<IHomeService>()?.HasBuilt(step.Piece) != true)
 				return false;
 
 			return string.IsNullOrEmpty(step.Goal) || HasGoal(step.Goal);
