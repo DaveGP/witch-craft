@@ -83,6 +83,11 @@ namespace Data.Save
 		/// </summary>
 		public bool StartersMarked;
 
+		/// <summary>
+		/// Saves from before the hut grew an east bay for its full-sized bed get the bay, or the bed moved, once.
+		/// </summary>
+		public bool HutWidened;
+
 		public List<PieceRecord> Pieces = new();
 	}
 

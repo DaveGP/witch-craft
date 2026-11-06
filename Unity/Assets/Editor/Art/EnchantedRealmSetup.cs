@@ -65,6 +65,13 @@ namespace WitchCraftEditor
 		private static readonly string[] retired =
 		{
 			$"{Forest}/Prefabs/SM_Env_Log_02.prefab",
+			Banner,
+		};
+
+		// Fitted anew on every run, because their placeholders have changed shape since they were first fitted
+		private static readonly string[] refitted =
+		{
+			$"{Elven}/Props/SM_Prop_Bed_01.prefab",
 		};
 
 		private static readonly Pick[] picks =
@@ -75,7 +82,6 @@ namespace WitchCraftEditor
 			new("tree:autumn", $"{Elven}/Environment/SM_Env_Tree_Glowing_01.prefab", Fit.Height, 1.3f),
 			new("rock:boulder", $"{Elven}/Environment/SM_Env_Rock_Round_01.prefab", Fit.Box, 1.05f),
 			new("prop:crate", $"{Elven}/Props/SM_Prop_Crate_01.prefab", Fit.Box),
-			new("prop:signpost", $"{Elven}/Props/SM_Prop_Flag_01.prefab", Fit.Height),
 			new("prop:shrine", $"{Elven}/Props/SM_Prop_OfferingShrine_02.prefab", Fit.Height),
 
 			new("gather:BerryBush", $"{Elven}/Environment/SM_Env_Bush_02.prefab", Fit.Height),
@@ -160,7 +166,7 @@ namespace WitchCraftEditor
 				var entry = Entry(set, pick.Key);
 				var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(pick.Path);
 
-				if (entry.Prefab != null && retired.Contains(AssetDatabase.GetAssetPath(entry.Prefab)))
+				if (entry.Prefab != null && (retired.Contains(AssetDatabase.GetAssetPath(entry.Prefab)) || refitted.Contains(AssetDatabase.GetAssetPath(entry.Prefab))))
 					entry.Prefab = null;
 
 				if (entry.Prefab != null || prefab == null)
@@ -180,6 +186,12 @@ namespace WitchCraftEditor
 			filled += FillKit(set, "prop:bounce-mushroom", BounceMushroomKit());
 			filled += FillKit(set, "prop:alchemy-bench", AlchemyBenchKit());
 			filled += FillKit(set, "prop:hearth", HearthKit());
+
+			// The signpost's banner wore the pack's flag as it came, which is too narrow for its words
+			if (Entry(set, "prop:signpost").Prefab != null && retired.Contains(AssetDatabase.GetAssetPath(Entry(set, "prop:signpost").Prefab)))
+				Entry(set, "prop:signpost").Prefab = null;
+
+			filled += FillKit(set, "prop:signpost", SignpostKit());
 			filled += FillKit(set, "scatter:lantern", LanternKit());
 			filled += FillKit(set, "scatter:glowflora", GlowFloraKit());
 			filled += FillKit(set, "scatter:crystals", CrystalKit());
@@ -520,25 +532,38 @@ namespace WitchCraftEditor
 			return Kit("BounceMushroom", ($"{Forest}/Prefabs/SM_Env_Mushroom_02.prefab", Vector3.zero, 0f, new Vector3(2.8f / 6.2f, 1.75f / 6.4f, 2.8f / 5.9f)));
 		}
 
+		private const string Banner = Elven + "/Props/SM_Prop_Flag_01.prefab";
+
+		// The pack's flag hangs below its pivot and its cloth is 0.7 m wide: widened to 1.2 m, so a sign's words fit
+		private static GameObject SignpostKit()
+		{
+			return Kit("Signpost", (Banner, new Vector3(0f, 2f, 0f), 0f, new Vector3(1.7f, 1f, 1f)));
+		}
+
 		// Dresses the bench around the cauldron, mortar and pestle, which stay as they are
 		private static GameObject AlchemyBenchKit()
 		{
 			return Kit("AlchemyBench",
 				($"{Elven}/Props/SM_Prop_Desk_01.prefab", new Vector3(1.55f, 0f, 0f), 0f, new Vector3(0.45f, 1f, 0.6f)),
-				($"{Elven}/Props/SM_Prop_Shelf_01.prefab", new Vector3(0.8f, 0f, -1f), 0f, Uniform(0.85f)),
+				($"{Elven}/Props/SM_Prop_Shelf_01.prefab", new Vector3(BenchShelfX, 0f, BenchShelfZ), 0f, Uniform(0.85f)),
 				($"{Elven}/Props/SM_Prop_Distiller_01.prefab", new Vector3(1.9f, 0.8f, -0.15f), 200f, Uniform(0.8f)),
 				($"{Elven}/Props/SM_Prop_Potion_Stand_01.prefab", new Vector3(2.0f, 0.8f, 0.2f), 0f, Uniform(0.7f)),
 				BenchAwning(),
-				($"{Elven}/Props/SM_Prop_Lantern_03.prefab", new Vector3(-0.85f, 0f, -1f), 0f, Uniform(1.6f)));
+				($"{Elven}/Props/SM_Prop_Lantern_03.prefab", new Vector3(-0.85f, 0f, BenchShelfZ), 0f, Uniform(1.6f)));
 		}
 
-		// The pack's awning sits well away from its own pivot, so it's placed by its measured bounds: over the bench and
-		// cauldron, its roof resting on the top of the shelf's arch
+		// Far enough behind the cauldron and table that the roof's hanging hooks clear them
+		private const float BenchShelfX = 0.8f;
+
+		private const float BenchShelfZ = -1.35f;
+
+		// The pack's awning sits well away from its own pivot, so it's placed by its measured bounds: centred on the
+		// shelf, with its eaves resting on the claws at the shelf's shoulders and the shelf's crown just inside its peak
 		private static (string, Vector3, float, Vector3) BenchAwning()
 		{
 			const float yaw = 180f;
 			const float width = 2.8f;
-			const float underside = 1.45f;
+			const float underside = 0.79f;
 
 			var path = $"{Elven}/Buildings/SM_Bld_Awning_01.prefab";
 			var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -551,7 +576,7 @@ namespace WitchCraftEditor
 
 			Debug.Log($"{nameof(EnchantedRealmSetup)}: awning {art.min:F2} to {art.max:F2}, scale {scale:0.00}");
 
-			return (path, new Vector3(0.7f - art.center.x * scale, underside - art.min.y * scale, -0.25f - art.center.z * scale), yaw, Uniform(scale));
+			return (path, new Vector3(BenchShelfX - art.center.x * scale, underside - art.min.y * scale, BenchShelfZ - art.center.z * scale), yaw, Uniform(scale));
 		}
 
 		// Round the fire: mossy stones and two benches where the stumps are

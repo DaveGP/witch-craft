@@ -710,6 +710,8 @@ namespace Debugging
 
 			yield return View("08_home", new Vector3(9f, 6f, -14f), new Vector3(0f, 1.5f, 0f));
 			yield return View("08b_alchemy_bench", new Vector3(-6.5f, 2.6f, -9.5f), new Vector3(-6.5f, 1f, -5.5f));
+			yield return View("08b2_alchemy_side", new Vector3(-11.5f, 2.4f, -3.5f), new Vector3(-6.3f, 1.3f, -4.6f));
+			yield return HutChecks();
 			yield return View("08c_hearth", new Vector3(9f, 3.5f, -9f), new Vector3(5.5f, 0.5f, -5f));
 			yield return View("09_island", new Vector3(-30f, 45f, -75f), new Vector3(10f, 0f, 0f));
 			yield return View("10_spire", new Vector3(28f, 16f, -24f), new Vector3(50f, 12f, -6f));
@@ -719,7 +721,9 @@ namespace Debugging
 			yield return View("13b_fallen_log", log.position + new Vector3(2.5f, 1.2f, 2.5f), log.position);
 
 			var sign = GameObject.Find("Signpost").transform;
-			yield return View("13c_signpost", sign.position - sign.forward * 3.5f + Vector3.up * 1.7f, sign.position + Vector3.up * 1.6f);
+			yield return View("13c_signpost", sign.position - sign.forward * 3.5f + Vector3.up * 1.7f, sign.position + Vector3.up * 1.4f);
+			var signWidth = sign.GetComponentInChildren<TextMesh>().GetComponent<MeshRenderer>().bounds.size.x;
+			Check($"The signpost's words fit its banner ({signWidth:0.00} m on 1.2 m of cloth)", signWidth > 0.5f && signWidth <= 1.05f);
 			yield return View("11_pond", new Vector3(-24f, 9f, -6f), new Vector3(-41f, 2f, 13f));
 			yield return View("12_cave", new Vector3(20f, 3.5f, -46f), new Vector3(38f, 1.5f, -46f));
 			yield return View("12b_cave_inside", new Vector3(28f, 2.2f, -46f), new Vector3(40f, 1.8f, -46f));
@@ -835,12 +839,12 @@ namespace Debugging
 			Check($"Under the hut's roof it stays dry ({sheltered} drops inside, {near} falling nearby)", roofs.Count > 0 && sheltered == 0 && near > 0);
 			yield return View("16b_roof", new Vector3(-6f, 4.5f, -6f), new Vector3(0f, 2.8f, 2f));
 
-			// The hut's four roof cells make one roof: verges only on its two gable ends, one ridge cap per pair
+			// The hut's roof cells make one roof: verges only on its two gable ends, one ridge cap per pair
 			int Shown(string part) => roofs.Sum(roof => roof.GetComponentsInChildren<Transform>().Count(child => child.name == part));
 			var verges = Shown("VergeLeft") + Shown("VergeRight");
 			var ridges = Shown("RidgeShared");
 			var trimmed = roofs.Any(roof => roof.GetComponentsInChildren<Transform>(true).Any(child => child.name == "VergeLeft"));
-			Check($"The roof is trimmed where it's open ({verges} verges, {ridges} ridge caps{(trimmed ? "" : ", no roof art")})", !trimmed || (verges == 4 && ridges == 2));
+			Check($"The roof is trimmed where it's open ({verges} verges, {ridges} ridge caps{(trimmed ? "" : ", no roof art")})", !trimmed || (verges == 4 && ridges == roofs.Count / 2));
 			yield return View("16_rain", new Vector3(9f, 6f, -14f), new Vector3(0f, 1.5f, 0f));
 
 			weather.SetWeather(WeatherKind.Clear);
@@ -854,6 +858,8 @@ namespace Debugging
 			yield return WitchArt(player);
 
 			yield return GatherPrompt(player);
+
+			yield return OldHutSave();
 
 			report.AppendLine($"Inventory: {string.Join(", ", inventory.Items.Select(stack => stack.ToString()))}");
 		}
@@ -1669,6 +1675,85 @@ namespace Debugging
 
 				yield return new WaitForSeconds(0.35f);
 			}
+		}
+
+		// The starter bed fits the witch and the hut, and she can walk to it from the door
+		private IEnumerator HutChecks()
+		{
+			var bedPiece = FindAnyObjectByType<Bed>();
+			var bedArt = bedPiece.GetComponentsInChildren<Renderer>().Where(renderer => renderer.enabled && renderer is MeshRenderer).Select(renderer => renderer.bounds).Aggregate((all, next) => { all.Encapsulate(next); return all; });
+			var bedLength = Mathf.Max(bedArt.size.x, bedArt.size.z);
+			var capsule = FindAnyObjectByType<Character.PlayerCharacter>().GetComponent<CapsuleCollider>().height;
+
+			Check($"The bed is longer than the witch is tall ({bedLength:0.00} m for {capsule:0.00} m)", bedLength >= capsule * 1.25f);
+			Check($"The bed stands inside the hut's walls ({bedArt.min.x:0.00} to {bedArt.max.x:0.00}, {bedArt.min.z:0.00} to {bedArt.max.z:0.00})",
+				bedArt.min.x > -1.9f && bedArt.max.x < 3.95f && bedArt.min.z > -1.9f && bedArt.max.z < 1.9f);
+
+			var blocked = new[] { new Vector3(-1f, 0f, -1.4f), new Vector3(-0.5f, 0f, -0.6f), new Vector3(0.6f, 0f, -0.4f), new Vector3(1.5f, 0f, -0.4f) }
+				.Where(point => Physics.CheckCapsule(point + Vector3.up * 0.5f, point + Vector3.up * 1.1f, 0.25f, 1 << 6, QueryTriggerInteraction.Ignore))
+				.ToList();
+
+			Check($"There's a clear way from the door to the bed ({blocked.Count} of the route blocked)", blocked.Count == 0);
+
+			// The roof lifted off to see the room
+			var roofRenderers = FindObjectsByType<PlacedPiece>(FindObjectsSortMode.None)
+				.Where(piece => piece.Definition.Snap == BuildSnap.Roof)
+				.SelectMany(piece => piece.GetComponentsInChildren<Renderer>())
+				.Where(renderer => renderer.enabled)
+				.ToList();
+
+			roofRenderers.ForEach(renderer => renderer.enabled = false);
+			yield return View("08d_hut_plan", new Vector3(1f, 7.5f, -3.5f), new Vector3(1f, 0f, 0f));
+			roofRenderers.ForEach(renderer => renderer.enabled = true);
+
+			yield return View("08e_hut_bed", new Vector3(-0.4f, 1.4f, -1.2f), new Vector3(3f, 0.6f, 0f));
+		}
+
+		// A save from before the east bay gets the bay, and a save with something built there keeps its shape, once
+		private IEnumerator OldHutSave()
+		{
+			var service = FindAnyObjectByType<HomeService>();
+			var current = new Data.Save.SaveData();
+			service.Write(current);
+
+			var json = JsonUtility.ToJson(current);
+
+			Data.Save.SaveData Old()
+			{
+				var old = JsonUtility.FromJson<Data.Save.SaveData>(json);
+				var home = old.Home;
+
+				home.HutWidened = false;
+				home.Pieces.RemoveAll(piece => piece.Starter && piece.Position.x > 2.5f && piece.Position.x < 3.5f);
+
+				foreach (var piece in home.Pieces.Where(piece => piece.Starter && piece.Id == "wall_timber" && Mathf.Approximately(piece.Position.x, 4f)))
+					piece.Position.x = 2f;
+
+				home.Pieces.Add(new Data.Save.PieceRecord { Id = "bed", Position = new Vector3(-1.2f, 0.2f, 1f), Yaw = 90f, Starter = true });
+
+				return old;
+			}
+
+			int Count(string id, float x) => FindObjectsByType<PlacedPiece>(FindObjectsSortMode.None).Count(piece => piece.Definition.Id == id && Mathf.Abs(piece.transform.position.x - x) < 0.1f);
+
+			service.Read(Old());
+			yield return null;
+			yield return null;
+
+			Check($"An old save's hut gains the east bay ({Count("floor_timber", 3f)} floors, {Count("roof_thatch", 3f)} roofs, {Count("wall_timber", 4f)} end walls, bed at x {FindAnyObjectByType<Bed>().transform.position.x:0.00})",
+				Count("floor_timber", 3f) == 2 && Count("roof_thatch", 3f) == 2 && Count("wall_timber", 4f) == 2 && Mathf.Abs(FindAnyObjectByType<Bed>().transform.position.x - HomeService.BedOffset.x) < 0.01f);
+
+			var builtOn = Old();
+			builtOn.Home.Pieces.Add(new Data.Save.PieceRecord { Id = "floor_timber", Position = new Vector3(3f, 0f, 3f - 2f), Yaw = 0f });
+			service.Read(builtOn);
+			yield return null;
+			yield return null;
+
+			Check($"An old save with something built there keeps its hut, with the bed clear of the wall (bed at x {FindAnyObjectByType<Bed>().transform.position.x:0.00})",
+				Count("wall_timber", 2f) == 2 && Count("wall_timber", 4f) == 0 && Mathf.Abs(FindAnyObjectByType<Bed>().transform.position.x + 0.95f) < 0.01f);
+
+			service.Read(JsonUtility.FromJson<Data.Save.SaveData>(json));
+			yield return null;
 		}
 
 		private IEnumerator View(string name, Vector3 position, Vector3 lookAt)

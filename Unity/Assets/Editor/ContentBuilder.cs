@@ -520,18 +520,20 @@ namespace WitchCraftEditor
 			var root = Root("Bed");
 			var t = root.transform;
 
-			Prim(PrimitiveType.Cube, "Frame", t, new Vector3(0, 0.18f, 0), new Vector3(1.05f, 0.36f, 2f), Wood);
-			Prim(PrimitiveType.Cube, "Mattress", t, new Vector3(0, 0.42f, -0.02f), new Vector3(0.95f, 0.16f, 1.85f), Cloth("Cream", new Color(0.97f, 0.93f, 0.85f)), false);
-			Prim(PrimitiveType.Cube, "Quilt", t, new Vector3(0, 0.52f, -0.3f), new Vector3(0.98f, 0.06f, 1.25f), Cloth("Plum", new Color(0.55f, 0.32f, 0.6f)), false);
-			Prim(PrimitiveType.Cube, "Pillow", t, new Vector3(0, 0.56f, 0.68f), new Vector3(0.65f, 0.14f, 0.35f), Cloth("White", Color.white), false);
-			Prim(PrimitiveType.Cube, "Headboard", t, new Vector3(0, 0.55f, 0.97f), new Vector3(1.05f, 1.1f, 0.08f), Wood, false);
+			// Long enough for the witch to lie down in, and the shape of the pack's double bed so its art fits at this
+			// length. The head is at -z, as the art's is
+			Prim(PrimitiveType.Cube, "Frame", t, new Vector3(0, 0.18f, 0), new Vector3(1.6f, 0.36f, 1.8f), Wood);
+			Prim(PrimitiveType.Cube, "Mattress", t, new Vector3(0, 0.42f, 0.02f), new Vector3(1.5f, 0.16f, 1.68f), Cloth("Cream", new Color(0.97f, 0.93f, 0.85f)), false);
+			Prim(PrimitiveType.Cube, "Quilt", t, new Vector3(0, 0.52f, 0.28f), new Vector3(1.53f, 0.06f, 1.14f), Cloth("Plum", new Color(0.55f, 0.32f, 0.6f)), false);
+			Prim(PrimitiveType.Cube, "Pillow", t, new Vector3(0, 0.56f, -0.6f), new Vector3(1.1f, 0.14f, 0.35f), Cloth("White", Color.white), false);
+			Prim(PrimitiveType.Cube, "Headboard", t, new Vector3(0, 0.55f, -0.87f), new Vector3(1.6f, 1.1f, 0.08f), Wood, false);
 
 			root.AddComponent<Bed>();
 
 			AddPaintable(root);
 
 			var zone = Node("Interact", t, new Vector3(0, 0.6f, 0));
-			Trigger(zone, 1.1f);
+			Trigger(zone, 1.4f);
 
 			SetLayer(root, EnvironmentLayer);
 			zone.layer = Interactable;

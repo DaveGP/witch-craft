@@ -113,9 +113,9 @@ MonoBehaviour:
     Note: Driftwood (Timber)
     Prefab: {fileID: 3059600125008029049, guid: 6382ecb43018daf48bc6671d9ac92dc0, type: 3}
     Material: {fileID: 0}
-    Offset: {x: -0.12878221, y: 0.503757, z: -0.056702077}
+    Offset: {x: -0.12878029, y: 0.5037576, z: -0.056708116}
     Rotation: {x: 0, y: 90, z: 0}
-    Scale: 0.7190857
+    Scale: 0.7190863
     KeepPlaceholder: 0
   - Key: gather:EmberMoss
     Note: EmberMoss (Ember Moss)
@@ -241,9 +241,9 @@ MonoBehaviour:
     Note: Cosy Bed
     Prefab: {fileID: 2949794128976883027, guid: a7a1eb0fe01d677498cfc69d2c9e2c20, type: 3}
     Material: {fileID: 0}
-    Offset: {x: 0, y: 0.0013660275, z: -0.0037763491}
+    Offset: {x: 0, y: 0.0020815658, z: -0.018373534}
     Rotation: {x: 0, y: 0, z: 0}
-    Scale: 0.47817847
+    Scale: 0.72865295
     KeepPlaceholder: 0
   - Key: piece:bookshelf
     Note: Bookshelf
@@ -457,11 +457,11 @@ MonoBehaviour:
     KeepPlaceholder: 0
   - Key: prop:signpost
     Note: Signpost
-    Prefab: {fileID: 1425551324243555196, guid: 092a85557a30d5e47bfc513c7ded7a72, type: 3}
+    Prefab: {fileID: 8170690012883213814, guid: 35aae89639ef248339ec1511ea1d58db, type: 3}
     Material: {fileID: 0}
-    Offset: {x: -0.00000032210167, y: 2.056953, z: 0.03266288}
+    Offset: {x: 0, y: 0, z: 0}
     Rotation: {x: 0, y: 0, z: 0}
-    Scale: 1.0293275
+    Scale: 1
     KeepPlaceholder: 0
   - Key: rock:boulder
     Note: Boulder (art stretches with the placeholder's shape)

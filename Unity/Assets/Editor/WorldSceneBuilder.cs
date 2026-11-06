@@ -746,13 +746,15 @@ namespace WitchCraftEditor
 			{
 				("floor_timber", new Vector3(-1, 0, -1), 0), ("floor_timber", new Vector3(1, 0, -1), 0),
 				("floor_timber", new Vector3(-1, 0, 1), 0), ("floor_timber", new Vector3(1, 0, 1), 0),
-				("wall_timber", new Vector3(-1, 0, 2), 0), ("wall_window", new Vector3(1, 0, 2), 0),
-				("wall_door", new Vector3(-1, 0, -2), 0), ("wall_window", new Vector3(1, 0, -2), 0),
+				("floor_timber", new Vector3(3, 0, -1), 0), ("floor_timber", new Vector3(3, 0, 1), 0),
+				("wall_timber", new Vector3(-1, 0, 2), 0), ("wall_window", new Vector3(1, 0, 2), 0), ("wall_timber", new Vector3(3, 0, 2), 0),
+				("wall_door", new Vector3(-1, 0, -2), 0), ("wall_window", new Vector3(1, 0, -2), 0), ("wall_timber", new Vector3(3, 0, -2), 0),
 				("wall_timber", new Vector3(-2, 0, -1), 90), ("wall_window", new Vector3(-2, 0, 1), 90),
-				("wall_timber", new Vector3(2, 0, -1), 90), ("wall_timber", new Vector3(2, 0, 1), 90),
-				("roof_thatch", new Vector3(-1, 2.5f, -1), 0), ("roof_thatch", new Vector3(1, 2.5f, -1), 0),
-				("roof_thatch", new Vector3(-1, 2.5f, 1), 180), ("roof_thatch", new Vector3(1, 2.5f, 1), 180),
-				("bed", new Vector3(-1.2f, 0.2f, 1f), 90), ("table", new Vector3(1f, 0.2f, 1.1f), 0),
+				("wall_timber", new Vector3(4, 0, -1), 90), ("wall_timber", new Vector3(4, 0, 1), 90),
+				("roof_thatch", new Vector3(-1, 2.5f, -1), 0), ("roof_thatch", new Vector3(1, 2.5f, -1), 0), ("roof_thatch", new Vector3(3, 2.5f, -1), 0),
+				("roof_thatch", new Vector3(-1, 2.5f, 1), 180), ("roof_thatch", new Vector3(1, 2.5f, 1), 180), ("roof_thatch", new Vector3(3, 2.5f, 1), 180),
+				// The east bay is the bedroom: the bed's head against the end wall
+				("bed", HomeService.BedOffset, HomeService.BedYaw), ("table", new Vector3(1f, 0.2f, 1.1f), 0),
 				("chair", new Vector3(1f, 0.2f, 0.35f), 180), ("rug", new Vector3(0f, 0.2f, -0.2f), 0),
 				("cat_bed", new Vector3(1.3f, 0.2f, -1.3f), 0), ("lamp", new Vector3(-1.5f, 0.2f, -1.5f), 0),
 				("planter", new Vector3(-1f, 0f, 3.2f), 0), ("planter", new Vector3(1f, 0f, 3.2f), 0),
@@ -2011,14 +2013,14 @@ namespace WitchCraftEditor
 			// Readable from the approach (south) side, in front of the board or the banner that replaces it
 			var label = new GameObject("Text");
 			label.transform.SetParent(post.transform, false);
-			label.transform.localPosition = new Vector3(0, 1.6f, -0.07f);
+			label.transform.localPosition = new Vector3(0, 1.4f, -0.07f);
 			label.transform.localRotation = Quaternion.identity;
 
 			var mesh = label.AddComponent<TextMesh>();
 			mesh.text = text;
 			mesh.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 			mesh.fontSize = 48;
-			mesh.characterSize = 0.035f;
+			mesh.characterSize = 0.04f;
 			mesh.anchor = TextAnchor.MiddleCenter;
 			mesh.alignment = TextAlignment.Center;
 			// Pale gold, to read on the pack's dark banner
@@ -2026,8 +2028,8 @@ namespace WitchCraftEditor
 			mesh.richText = true;
 			label.GetComponent<MeshRenderer>().sharedMaterial = mesh.font.material;
 
-			// Narrow enough for the pack's banner
-			SetValue(label.AddComponent<FitText>(), "maxWidth", 0.8f);
+			// With a margin inside the 1.2 m cloth of the signpost's banner
+			SetValue(label.AddComponent<FitText>(), "maxWidth", 1f);
 
 			// The sign keeps its words over any art
 			ArtSlot(post, "prop:signpost", "Signpost", label.transform);

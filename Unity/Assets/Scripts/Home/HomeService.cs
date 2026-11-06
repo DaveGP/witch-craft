@@ -259,6 +259,8 @@ namespace Home
 
 			MarkStarters();
 
+			WidenHut();
+
 			foreach (var pieceRecord in record.Pieces)
 			{
 				var definition = database.FindBuildPiece(pieceRecord.Id);
@@ -311,12 +313,71 @@ namespace Home
 			}
 		}
 
+		// Where the starter hut's bed stands, its head against the east wall
+		public static readonly Vector3 BedOffset = new(2.95f, 0.2f, 0f);
+
+		public const float BedYaw = 270f;
+
+		// The bed outgrew the original two-bay hut. Older saves get the third bay, unless they've built on that spot or
+		// changed the east wall, in which case the bed just moves clear of the walls of the hut they have
+		private void WidenHut()
+		{
+			if (record.HutWidened)
+				return;
+
+			record.HutWidened = true;
+
+			var origin = plot.transform.position;
+
+			PieceRecord Starter(string id, Vector3 offset) =>
+				record.Pieces.FirstOrDefault(piece => piece.Starter && piece.Id == id && Vector3.Distance(piece.Position, origin + offset) < 0.05f);
+
+			var bed = Starter("bed", new Vector3(-1.2f, 0.2f, 1f));
+			var southEast = Starter("wall_timber", new Vector3(2f, 0f, -1f));
+			var northEast = Starter("wall_timber", new Vector3(2f, 0f, 1f));
+
+			var bayFree = !record.Pieces.Any(piece =>
+			{
+				var offset = piece.Position - origin;
+
+				return offset.x > 2.1f && offset.x < 4.1f && Mathf.Abs(offset.z) < 2.1f;
+			});
+
+			if (southEast == null || northEast == null || !bayFree)
+			{
+				if (bed != null)
+					bed.Position = origin + new Vector3(-0.95f, 0.2f, 1f);
+
+				return;
+			}
+
+			southEast.Position = origin + new Vector3(4f, 0f, -1f);
+			northEast.Position = origin + new Vector3(4f, 0f, 1f);
+
+			void Add(string id, Vector3 offset, float yaw) =>
+				record.Pieces.Add(new PieceRecord { Id = id, Position = origin + offset, Yaw = yaw, Starter = true });
+
+			Add("floor_timber", new Vector3(3f, 0f, -1f), 0f);
+			Add("floor_timber", new Vector3(3f, 0f, 1f), 0f);
+			Add("wall_timber", new Vector3(3f, 0f, 2f), 0f);
+			Add("wall_timber", new Vector3(3f, 0f, -2f), 0f);
+			Add("roof_thatch", new Vector3(3f, 2.5f, -1f), 0f);
+			Add("roof_thatch", new Vector3(3f, 2.5f, 1f), 180f);
+
+			if (bed != null)
+			{
+				bed.Position = origin + BedOffset;
+				bed.Yaw = BedYaw;
+			}
+		}
+
 		// Against the hut's west wall, between the bed and the lamp
 		private static readonly Vector3 BookcaseOffset = new(-1.72f, 0.2f, -0.55f);
 
 		private void SeedStarterHome()
 		{
 			record.Seeded = true;
+			record.HutWidened = true;
 
 			foreach (var starter in starterPieces.Where(starter => starter.Piece != null))
 				record.Pieces.Add(new PieceRecord

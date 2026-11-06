@@ -110,7 +110,7 @@ You start knowing Forma, Terra and Aer, so Conjure and Levitate are available fr
 
 ## Home
 
-The plot starts 8 cells (16m) across with a starter hut. Walls snap to cell edges, floors and roofs to cells, and pieces stack in storeys of 2.5m, so stairs and upper floors work. Furniture sits freely on a finer grid.
+The plot starts 8 cells (16m) across with a starter hut of three bays by two (6m by 4m), the east bay holding a full-sized bed. Walls snap to cell edges, floors and roofs to cells, and pieces stack in storeys of 2.5m, so stairs and upper floors work. Furniture sits freely on a finer grid.
 
 **Conjuring.** Right-click opens the build catalogue: every piece with its cost (red when you're short), its comfort, and the home level it unlocks at, plus ten paint colours. New pieces are conjured in the chosen colour; the catalogue's paintbrush repaints anything already built, for free. Z undoes the last piece conjured with a full refund, and middle-click (or V) copies a built piece's type, colour and rotation, which makes building runs of matching walls quick.
 
