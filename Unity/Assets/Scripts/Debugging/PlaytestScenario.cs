@@ -508,12 +508,19 @@ namespace Debugging
 			yield return new WaitForSeconds(0.5f);
 			Shot("07_dialogue");
 
-			var offer = FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
-				.FirstOrDefault(button => button.isActiveAndEnabled && button.GetComponentInChildren<UnityEngine.UI.Text>().text.StartsWith("Offer"));
+			yield return Choose("Pip", "Give Pip three Glowcaps");
+			Check("The Glowcaps are handed over", inventory.Count(database.FindItem("glowcap")) == 0);
 
-			Check("Pip's dialogue offers the gift", offer != null);
-			offer?.onClick.Invoke();
-			yield return new WaitForSeconds(0.5f);
+			var planter = database.FindBuildPiece("planter");
+			Check("The hut's own planters don't count", home.Has(planter) && !ServiceLocator.Get<IQuestLog>().IsMet(ServiceLocator.Get<IQuestLog>().Current(pip)));
+			yield return Choose("Pip", "Goodbye");
+
+			home.Place(planter, new Vector3(-7f, 0f, 5f), Quaternion.identity);
+			Check("Conjuring a planter of her own meets the step", ServiceLocator.Get<IQuestLog>().IsMet(ServiceLocator.Get<IQuestLog>().Current(pip)));
+
+			recruit.Interact(player.gameObject);
+			yield return new WaitForSeconds(0.4f);
+			yield return Choose("Pip", "Tell Pip about the planter");
 
 			Check("Pip moved in", roster.IsResident(pip));
 			Check("A resident Pip appears at home", FindObjectsByType<CompanionResident>(FindObjectsSortMode.None).Length == 1);
@@ -710,6 +717,8 @@ namespace Debugging
 
 			yield return View("08_home", new Vector3(9f, 6f, -14f), new Vector3(0f, 1.5f, 0f));
 			yield return View("08b_alchemy_bench", new Vector3(-6.5f, 2.6f, -9.5f), new Vector3(-6.5f, 1f, -5.5f));
+			yield return View("08b2_alchemy_side", new Vector3(-11.5f, 2.4f, -3.5f), new Vector3(-6.3f, 1.3f, -4.6f));
+			yield return HutChecks();
 			yield return View("08c_hearth", new Vector3(9f, 3.5f, -9f), new Vector3(5.5f, 0.5f, -5f));
 			yield return View("09_island", new Vector3(-30f, 45f, -75f), new Vector3(10f, 0f, 0f));
 			yield return View("10_spire", new Vector3(28f, 16f, -24f), new Vector3(50f, 12f, -6f));
@@ -719,7 +728,9 @@ namespace Debugging
 			yield return View("13b_fallen_log", log.position + new Vector3(2.5f, 1.2f, 2.5f), log.position);
 
 			var sign = GameObject.Find("Signpost").transform;
-			yield return View("13c_signpost", sign.position - sign.forward * 3.5f + Vector3.up * 1.7f, sign.position + Vector3.up * 1.6f);
+			yield return View("13c_signpost", sign.position - sign.forward * 3.5f + Vector3.up * 1.7f, sign.position + Vector3.up * 1.4f);
+			var signWidth = sign.GetComponentInChildren<TextMesh>().GetComponent<MeshRenderer>().bounds.size.x;
+			Check($"The signpost's words fit its banner ({signWidth:0.00} m on 1.2 m of cloth)", signWidth > 0.5f && signWidth <= 1.05f);
 			yield return View("11_pond", new Vector3(-24f, 9f, -6f), new Vector3(-41f, 2f, 13f));
 			yield return View("12_cave", new Vector3(20f, 3.5f, -46f), new Vector3(38f, 1.5f, -46f));
 			yield return View("12b_cave_inside", new Vector3(28f, 2.2f, -46f), new Vector3(40f, 1.8f, -46f));
@@ -835,12 +846,12 @@ namespace Debugging
 			Check($"Under the hut's roof it stays dry ({sheltered} drops inside, {near} falling nearby)", roofs.Count > 0 && sheltered == 0 && near > 0);
 			yield return View("16b_roof", new Vector3(-6f, 4.5f, -6f), new Vector3(0f, 2.8f, 2f));
 
-			// The hut's four roof cells make one roof: verges only on its two gable ends, one ridge cap per pair
+			// The hut's roof cells make one roof: verges only on its two gable ends, one ridge cap per pair
 			int Shown(string part) => roofs.Sum(roof => roof.GetComponentsInChildren<Transform>().Count(child => child.name == part));
 			var verges = Shown("VergeLeft") + Shown("VergeRight");
 			var ridges = Shown("RidgeShared");
 			var trimmed = roofs.Any(roof => roof.GetComponentsInChildren<Transform>(true).Any(child => child.name == "VergeLeft"));
-			Check($"The roof is trimmed where it's open ({verges} verges, {ridges} ridge caps{(trimmed ? "" : ", no roof art")})", !trimmed || (verges == 4 && ridges == 2));
+			Check($"The roof is trimmed where it's open ({verges} verges, {ridges} ridge caps{(trimmed ? "" : ", no roof art")})", !trimmed || (verges == 4 && ridges == roofs.Count / 2));
 			yield return View("16_rain", new Vector3(9f, 6f, -14f), new Vector3(0f, 1.5f, 0f));
 
 			weather.SetWeather(WeatherKind.Clear);
@@ -855,10 +866,14 @@ namespace Debugging
 
 			yield return GatherPrompt(player);
 
+			yield return CompanionChains(player, movement);
+
+			yield return OldHutSave();
+
 			report.AppendLine($"Inventory: {string.Join(", ", inventory.Items.Select(stack => stack.ToString()))}");
 		}
 
-		// The interact prompt names what E will do: a herb in reach beats Sable at the witch's feet, and once it's
+		// The interact prompt names what the interact key will do: a herb in reach beats Sable at the witch's feet, and once it's
 		// gathered the prompt changes straight away
 		private IEnumerator GatherPrompt(PlayerCharacter player)
 		{
@@ -889,7 +904,7 @@ namespace Debugging
 			var before = hud.PromptText;
 			Check($"With a herb in reach, the prompt offers it, not Sable (\"{before}\")", ReferenceEquals(hud.Focus, herb) && before.Contains(herb.Prompt));
 
-			Tap(Key.E);
+			Tap(Key.R);
 			yield return new WaitForSeconds(0.3f);
 
 			// A neighbouring herb of the same kind may take its place; this one must be gone from the prompt
@@ -1021,6 +1036,73 @@ namespace Debugging
 		}
 
 		// Earning Bramble from start to finish: her book, then each thing she asks for, with the climb jumped for real
+		private bool landed;
+
+		// A run and a double jump towards a target, as a player would, from one stone's middle (or from where she
+		// stands), once any moving target is in reach. Optionally something she casts in mid air, too
+		private IEnumerator Hop(Vector3? from, Func<Vector3> target, Func<bool> ready = null, Action inAir = null)
+		{
+			var player = FindAnyObjectByType<PlayerCharacter>();
+			var movement = player.GetComponent<IMovementController>();
+
+			if (from.HasValue)
+			{
+				movement.Teleport(from.Value + Vector3.up * 0.15f);
+				yield return new WaitForSeconds(0.5f);
+			}
+
+			if (ready != null)
+				yield return Until(ready, 8f);
+
+			Aim(target() - player.transform.position);
+			yield return null;
+
+			Hold(Key.W);
+			yield return new WaitForSeconds(0.2f);
+			Hold(Key.W, Key.Space);
+			yield return new WaitForSeconds(0.28f);
+			Hold(Key.W);
+			yield return new WaitForSeconds(0.04f);
+			Hold(Key.W, Key.Space);
+			yield return new WaitForSeconds(0.2f);
+			Hold(Key.W);
+
+			inAir?.Invoke();
+
+			var settled = false;
+
+			for (var t = 0f; t < 1.2f && !settled; t += Time.deltaTime)
+			{
+				var aim = target();
+				var across = Vector2.Distance(new Vector2(player.transform.position.x, player.transform.position.z), new Vector2(aim.x, aim.z));
+
+				// Off with the key once over the target, to stop on it
+				if (across < 0.8f)
+					Release();
+
+				// Landed on it: a player would move on, and on a stone the tide takes, must
+				settled = movement.IsGrounded && across < 1.4f && Mathf.Abs(player.transform.position.y - aim.y) < 0.5f;
+
+				yield return null;
+			}
+
+			Release();
+			yield return new WaitForSeconds(settled ? 0.1f : 0.5f);
+
+			var position = player.transform.position;
+			var end = target();
+			landed = movement.IsGrounded && Mathf.Abs(position.y - end.y) < 0.5f && Vector2.Distance(new Vector2(position.x, position.z), new Vector2(end.x, end.z)) < 2.2f;
+		}
+
+		// Turns the view, and so the way W walks, to face a direction
+		private static void Aim(Vector3 heading)
+		{
+			var cameraController = FindAnyObjectByType<global::Camera.CameraController>();
+			var yawField = typeof(global::Camera.CameraController).GetField("yaw", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+
+			yawField.SetValue(cameraController, Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg);
+		}
+
 		private IEnumerator BrambleQuest(PlayerCharacter player, IMovementController movement)
 		{
 			var database = ServiceLocator.Get<GameDatabase>();
@@ -1078,11 +1160,8 @@ namespace Debugging
 
 			var rug = database.FindBuildPiece("rug");
 
-			if (!home.Has(rug))
-			{
-				Check("The rug step waits for a rug", !quests.IsMet(quests.Current(bramble)));
-				home.Place(rug, new Vector3(4f, 0f, -6f), Quaternion.identity);
-			}
+			Check($"The hut's own rug doesn't count (it has one: {home.Has(rug)})", home.Has(rug) && !quests.IsMet(quests.Current(bramble)));
+			home.Place(rug, new Vector3(4f, 0f, -6f), Quaternion.identity);
 
 			Check("Building the rug meets the rug step", quests.IsMet(quests.Current(bramble)));
 			yield return Talk();
@@ -1136,9 +1215,9 @@ namespace Debugging
 			movement.Teleport(oak.position + Vector3.back * 7f + Vector3.up * 0.3f);
 			yield return new WaitForSeconds(0.6f);
 
-			// Q and R turn the view by key, but turn the piece instead while Conjure is readied
+			// Q and E turn the view by key, but turn the piece instead while Conjure is readied
 			var lookYaw = (float)yawField.GetValue(cameraController);
-			Hold(Key.R);
+			Hold(Key.E);
 			yield return new WaitForSecondsRealtime(0.4f);
 			Release();
 			yield return null;
@@ -1147,7 +1226,7 @@ namespace Debugging
 			yield return new WaitForSecondsRealtime(0.4f);
 			Release();
 			yield return null;
-			Check($"R turns the view right and Q back ({turnedRight:0} degrees)", turnedRight > 10f && Mathf.Abs(Mathf.DeltaAngle(lookYaw, (float)yawField.GetValue(cameraController))) < turnedRight);
+			Check($"E turns the view right and Q back ({turnedRight:0} degrees)", turnedRight > 10f && Mathf.Abs(Mathf.DeltaAngle(lookYaw, (float)yawField.GetValue(cameraController))) < turnedRight);
 
 			var broom = player.GetComponent<IBroomController>();
 			broom.Toggle();
@@ -1167,54 +1246,6 @@ namespace Debugging
 			}
 
 			Check($"The mushroom throws her level with the first branch (apex {apex:0.0}, branch {firstBranch.y:0.0})", apex >= firstBranch.y);
-
-			var landed = false;
-
-			// A run and a double jump towards the next branch, as a player would, from one branch's middle (or from where
-			// she stands), once any moving target is in reach
-			IEnumerator Hop(Vector3? from, Func<Vector3> target, Func<bool> ready = null)
-			{
-				if (from.HasValue)
-				{
-					movement.Teleport(from.Value + Vector3.up * 0.15f);
-					yield return new WaitForSeconds(0.5f);
-				}
-
-				if (ready != null)
-					yield return Until(ready, 8f);
-
-				var heading = target() - player.transform.position;
-				yawField.SetValue(cameraController, Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg);
-				yield return null;
-
-				Hold(Key.W);
-				yield return new WaitForSeconds(0.2f);
-				Hold(Key.W, Key.Space);
-				yield return new WaitForSeconds(0.28f);
-				Hold(Key.W);
-				yield return new WaitForSeconds(0.04f);
-				Hold(Key.W, Key.Space);
-				yield return new WaitForSeconds(0.2f);
-				Hold(Key.W);
-
-				for (var t = 0f; t < 1.2f; t += Time.deltaTime)
-				{
-					var aim = target();
-
-					// Off with the key once over the target, to stop on it
-					if (Vector2.Distance(new Vector2(player.transform.position.x, player.transform.position.z), new Vector2(aim.x, aim.z)) < 0.8f)
-						Release();
-
-					yield return null;
-				}
-
-				Release();
-				yield return new WaitForSeconds(0.5f);
-
-				var position = player.transform.position;
-				var end = target();
-				landed = movement.IsGrounded && Mathf.Abs(position.y - end.y) < 0.5f && Vector2.Distance(new Vector2(position.x, position.z), new Vector2(end.x, end.z)) < 2.2f;
-			}
 
 			Vector3 Shelf(int index) => GameObject.Find($"Shelf{index}").transform.position;
 
@@ -1293,6 +1324,410 @@ namespace Debugging
 			Check("The acorn earns her: she moves in", roster.IsResident(bramble) && quests.Current(bramble) == null);
 			yield return Choose("See you at home!");
 			Check("A resident Bramble appears at home", FindObjectsByType<CompanionResident>(FindObjectsSortMode.None).Any(found => found.name.StartsWith("Bramble")));
+		}
+
+		private IEnumerator Choose(string who, string label)
+		{
+			var option = FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+				.FirstOrDefault(button => button.isActiveAndEnabled && button.GetComponentInChildren<UnityEngine.UI.Text>().text.StartsWith(label));
+
+			Check($"{who}'s dialogue offers \"{label}\"", option != null);
+			option?.onClick.Invoke();
+			yield return new WaitForSeconds(0.4f);
+		}
+
+		// The other companions' quest chains, walked through as a player would: the world's pieces really reached and
+		// the spells really cast, with what a chain merely asks you to bring handed to her
+		private IEnumerator CompanionChains(PlayerCharacter player, IMovementController movement)
+		{
+			var database = ServiceLocator.Get<GameDatabase>();
+			var quests = ServiceLocator.Get<IQuestLog>();
+			var inventory = ServiceLocator.Get<IInventory>();
+			var potions = ServiceLocator.Get<IPotionEffects>();
+			var home = ServiceLocator.Get<IHomeService>();
+			var roster = ServiceLocator.Get<ICompanionRoster>();
+			var books = ServiceLocator.Get<Books.Interfaces.IBookCollection>();
+			var dayCycle = ServiceLocator.Get<Sky.Interfaces.IDayCycle>();
+			var broom = player.GetComponent<IBroomController>();
+
+			potions.Clear();
+
+			Vector3 At(string name) => GameObject.Find(name).transform.position;
+
+			T Pickup<T>(string name) where T : Component => FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(found => found.name == name);
+
+			IEnumerator Meet(string id, string bookId, string title)
+			{
+				var companion = database.FindCompanion(id);
+				var recruit = FindObjectsByType<CompanionRecruit>(FindObjectsSortMode.None).First(found => found.Companion == companion);
+
+				// Earlier checks have already read some of the books
+				if (!books.Has(database.FindBook(bookId)))
+					Check($"{companion.DisplayName} can't be found until {title} is read", !quests.IsRevealed(companion) && recruit.transform.position.y < -100f);
+
+				books.Collect(database.FindBook(bookId));
+				yield return new WaitForSeconds(0.4f);
+				Check($"{title} reveals {companion.DisplayName}", quests.IsRevealed(companion) && recruit.transform.position.y > -100f);
+				Check($"{title} says where to look, on its last page", database.FindBook(bookId).Pages.Last().Contains(companion.DisplayName));
+
+				Talk(id);
+				yield return new WaitForSeconds(0.4f);
+				Check($"Meeting {companion.DisplayName} starts their chain, and nothing's ready yet", quests.HasStarted(companion) && quests.StepIndex(companion) == 0 && !quests.IsMet(quests.Current(companion)));
+				yield return Choose(companion.DisplayName, "Goodbye");
+			}
+
+			void Talk(string id)
+			{
+				var companion = database.FindCompanion(id);
+				var recruit = FindObjectsByType<CompanionRecruit>(FindObjectsSortMode.None).First(found => found.Companion == companion);
+
+				movement.Teleport(recruit.transform.position + Vector3.back * 1.6f + Vector3.up * 0.2f);
+				recruit.Interact(player.gameObject);
+			}
+
+			IEnumerator Report(string id, string label, bool final = false)
+			{
+				var companion = database.FindCompanion(id);
+
+				Check($"{companion.DisplayName}: the step is ready for \"{label}\"", quests.IsMet(quests.Current(companion)));
+				Talk(id);
+				yield return new WaitForSeconds(0.5f);
+				yield return Choose(companion.DisplayName, label);
+
+				if (final)
+				{
+					Check($"{companion.DisplayName} moves in at the end of the chain", roster.IsResident(companion) && quests.Current(companion) == null);
+					yield return Choose(companion.DisplayName, "See you at home!");
+				}
+				else
+					yield return Choose(companion.DisplayName, "Goodbye");
+			}
+
+			void Pick(string name)
+			{
+				var pickup = Pickup<QuestPickup>(name);
+				Check($"{name} can be picked up at its step", pickup.CanInteract);
+				pickup.Interact(player.gameObject);
+			}
+
+			void Build(string id, Vector3 position, string who)
+			{
+				var piece = database.FindBuildPiece(id);
+				Check($"{who} waits for a {piece.DisplayName} of her own", !quests.IsMet(quests.Current(database.Companions.First(found => found.DisplayName == who))));
+				home.Place(piece, position, Quaternion.identity);
+			}
+
+			// --- Ember ---
+			yield return Meet("ember", "lantern_hill", "The Lantern Under the Hill");
+			Build("lamp", new Vector3(-7f, 0f, 3f), "Ember");
+			yield return Report("ember", "Tell Ember about the lamp");
+
+			inventory.Add(database.FindItem("glimmer_draught"), 1);
+			yield return Report("ember", "Give Ember a Glimmer Draught");
+
+			var chimney = GameObject.Find("EmbersChimney").transform;
+			var chimneyCourse = chimney.GetComponent<World.TrialCourse>();
+			yield return View("40_chimney", chimney.position + new Vector3(7f, 7f, 24f), chimney.position + Vector3.up * 5f);
+
+			// She can walk in through the doorway from the open meadow to the north
+			movement.Teleport(chimney.position + new Vector3(0f, 0.3f, 15f));
+			yield return new WaitForSeconds(0.5f);
+			Aim(Vector3.back);
+			Hold(Key.W);
+			yield return new WaitForSeconds(2.6f);
+			Release();
+			yield return new WaitForSeconds(0.3f);
+			var walkedIn = Vector2.Distance(new Vector2(player.transform.position.x, player.transform.position.z), new Vector2(chimney.position.x, chimney.position.z));
+			Check($"The Chimney's doorway can be walked through ({walkedIn:0.0} m from its centre)", walkedIn < 7f);
+			Shot("40b_chimney_inside");
+
+			broom.Toggle();
+			Check($"No flying in the Chimney (mounted: {broom.IsMounted})", !broom.IsMounted);
+
+			yield return Hop(chimney.position + new Vector3(0.5f, 0.1f, 0.5f), () => At("ChimneyLedge0"));
+			Check("The first ledge can be reached from the floor", landed);
+			yield return Hop(At("ChimneyLedge0"), () => At("ChimneyLedge1"));
+			Check("Ledge 0 to 1 can be jumped", landed);
+			yield return Hop(At("ChimneyLedge1"), () => At("ChimneyLedge2"));
+			Check("Ledge 1 to 2 can be jumped", landed);
+
+			yield return Hop(At("ChimneyLedge2"), () => At("ChimneyStone3"));
+			Check($"Without a light the way stops at ledge 2 (at {player.transform.position.y:0.0})", !landed && !quests.HasGoal(ContentBuilderGoals.EmberHiddenWay));
+
+			var wisp = player.GetComponent<Spells.Effects.WispSpell>();
+			movement.Teleport(At("ChimneyLedge2") + Vector3.up * 0.15f);
+			yield return new WaitForSeconds(0.3f);
+			wisp.Cast();
+			yield return new WaitForSeconds(1f);
+			Shot("40c_chimney_wisp");
+
+			foreach (var (from, to) in new[] { ("ChimneyLedge2", "ChimneyStone3"), ("ChimneyStone3", "ChimneyStone4"), ("ChimneyStone4", "ChimneyStone5"), ("ChimneyStone5", "ChimneyLedge6") })
+			{
+				yield return Hop(At(from), () => At(to));
+				Check($"By Wisp light, {from} to {to} can be jumped", landed);
+			}
+
+			yield return new WaitForSeconds(0.3f);
+			Check($"Landing past the hidden stones finds the way (lantern {chimneyCourse.Reached})", quests.HasGoal(ContentBuilderGoals.EmberHiddenWay) && chimneyCourse.Reached == 0);
+			wisp.Cast();
+
+			var chimneyLift = FindObjectsByType<World.TrialLift>(FindObjectsSortMode.None).OrderBy(found => Vector3.Distance(found.transform.position, chimney.position)).First();
+			Check("The Chimney's lift offers to carry her up", chimneyLift.CanInteract);
+			movement.Teleport(chimneyLift.transform.position + Vector3.up * 0.3f);
+			yield return new WaitForSeconds(0.5f);
+			chimneyLift.Interact(player.gameObject);
+			yield return new WaitForSeconds(0.3f);
+			Check($"It carries her to the last light (at {player.transform.position.y:0.0})", Mathf.Abs(player.transform.position.y - At("ChimneyLedge6").y) < 1f);
+
+			yield return Report("ember", "Tell Ember you found the way");
+
+			foreach (var (from, to) in new[] { ("ChimneyLedge6", "ChimneyLedge7"), ("ChimneyLedge12", "ChimneyLedge13"), ("ChimneyLedge13", "ChimneyTop") })
+			{
+				yield return Hop(At(from), () => At(to));
+				Check($"{from} to {to} can be jumped", landed);
+			}
+
+			Shot("40d_chimney_top");
+			yield return View("40e_chimney_lantern", At("EmbersLantern") + new Vector3(1.8f, 1.4f, -1.6f), At("EmbersLantern"));
+			Pick("EmbersLantern");
+			yield return Report("ember", "Give Ember her lantern", true);
+
+			// --- Hoot ---
+			yield return Meet("hoot", "counted_stars", "The Owl Who Counted Stars");
+			yield return View("41_thundercloud", At("Thundercloud") + new Vector3(4.5f, 1f, -6f), At("Thundercloud") + Vector3.down * 1.5f);
+
+			movement.Teleport(At("StarChartPage") + Vector3.up * 0.2f);
+			yield return new WaitForSeconds(0.4f);
+			yield return View("41b_chart_page", At("StarChartPage") + new Vector3(1.5f, 1.2f, -1.5f), At("StarChartPage"));
+			Pick("StarChartPage");
+			yield return Report("hoot", "Give Hoot the star chart");
+
+			Build("owl_perch", new Vector3(-5f, 0f, 5f), "Hoot");
+			yield return View("41c_perch", new Vector3(-3f, 2.2f, 2f), new Vector3(-5f, 1f, 5f));
+			yield return Report("hoot", "Tell Hoot about the perch");
+
+			var cloud = FindAnyObjectByType<World.GustGoal>();
+			var gust = player.GetComponent<Spells.Effects.GustSpell>();
+			var stand = new Vector3(cloud.transform.position.x + 2.5f, GameObject.Find("Hoot (Recruit)").transform.position.y - 1.3f, cloud.transform.position.z - 1f);
+			movement.Teleport(stand + Vector3.up * 0.2f);
+			yield return new WaitForSeconds(0.6f);
+			Aim(cloud.transform.position - player.transform.position);
+			yield return null;
+			gust.Cast();
+			yield return Until(() => quests.HasGoal(ContentBuilderGoals.HootThundercloud), 4f);
+			Check($"A real Gust blows the thundercloud off (moved to {cloud.transform.position})", quests.HasGoal(ContentBuilderGoals.HootThundercloud));
+			yield return Report("hoot", "Tell Hoot the cloud has gone");
+
+			inventory.Add(database.FindItem("swiftness_brew"), 1);
+			yield return Report("hoot", "Give Hoot a Swiftness Brew");
+
+			var isle = GameObject.Find("OwlsStair").transform;
+			yield return View("41d_owls_stair", isle.position + new Vector3(-13f, 11f, -13f), isle.position + Vector3.up * 7f);
+
+			movement.Teleport(isle.position + new Vector3(2.5f, 0.3f, 2.5f));
+			yield return new WaitForSeconds(0.5f);
+			broom.Toggle();
+			Check($"The broom still rides on the isle's surface, below the stair's wind (mounted: {broom.IsMounted})", broom.IsMounted);
+			if (broom.IsMounted)
+				broom.Toggle();
+
+			yield return Hop(isle.position + new Vector3(4.4f, 0.1f, -1f), () => At("StairStone0"));
+			Check("The stair's first stone can be reached from the isle", landed);
+
+			movement.Teleport(At("StairStone1") + Vector3.up * 0.2f);
+			yield return new WaitForSeconds(0.3f);
+			broom.Toggle();
+			Check($"No flying up on the stair (mounted: {broom.IsMounted})", !broom.IsMounted);
+
+			yield return Hop(At("StairStone1"), () => At("StairStone2"));
+			Check("Stair stone 1 to 2 can be jumped", landed);
+
+			// Onto the gliding stone at its near end, a ride across, and off at its far end
+			var stairGlider = GameObject.Find("StairGlider").transform;
+			var stoneFour = At("StairStone4");
+			var stoneSeven = At("StairStone7");
+
+			float GliderTo(Vector3 point) => Vector2.Distance(new Vector2(stairGlider.position.x, stairGlider.position.z), new Vector2(point.x, point.z));
+
+			yield return Hop(stoneFour, () => stairGlider.position, () => GliderTo(stoneFour) < 4.6f);
+			Check($"Stair stone 4 to the glider can be jumped (at {player.transform.position - stairGlider.position})", landed);
+			yield return Hop(null, () => stoneSeven, () => GliderTo(stoneSeven) < 4.6f);
+			Check($"The glider to stair stone 7 can be jumped (at {player.transform.position - stoneSeven})", landed);
+
+			Check("A lantern is remembered on the way up", isle.GetComponent<World.TrialCourse>().Reached >= 0);
+
+			yield return Hop(At("StairStone8"), () => At("StairStone9"));
+			Check("Stair stone 8 to the top can be jumped", landed);
+			Shot("41e_stair_top");
+			Pick("StarLens");
+			yield return Report("hoot", "Give Hoot the star lens", true);
+
+			// --- Tilly ---
+			yield return Meet("tilly", "bubble_witch", "Bubble Witch");
+			movement.Teleport(At("TillysShell") + Vector3.up * 0.2f);
+			yield return new WaitForSeconds(0.3f);
+			yield return View("42_tilly_shell", At("TillysShell") + new Vector3(-2f, 1.4f, 1.5f), At("TillysShell"));
+			Pick("TillysShell");
+			yield return Report("tilly", "Give Tilly her shell");
+
+			Build("washtub", new Vector3(-3f, 0f, 5f), "Tilly");
+			yield return View("42b_washtub", new Vector3(-1.5f, 2f, 3f), new Vector3(-3f, 0.4f, 5f));
+			yield return Report("tilly", "Tell Tilly about the washtub");
+
+			var rock = At("LighthouseLamp");
+			var groundBy = new Vector3(rock.x + 3.2f, 0.4f, rock.z);
+			yield return View("42c_lighthouse", rock + new Vector3(12f, -4f, -12f), rock + Vector3.down * 3f);
+
+			movement.Teleport(groundBy);
+			yield return new WaitForSeconds(0.5f);
+			broom.Toggle();
+			Check($"No flying up to the lighthouse (mounted: {broom.IsMounted})", !broom.IsMounted);
+
+			// A jump alone doesn't get her up there
+			Hold(Key.Space);
+			yield return new WaitForSeconds(0.3f);
+			Release();
+			yield return new WaitForSeconds(1.2f);
+			Check("The lighthouse rock can't be jumped", !quests.HasGoal(ContentBuilderGoals.TillyLamp));
+
+			var bubble = player.GetComponent<Spells.Effects.BubbleSpell>();
+			movement.Teleport(groundBy);
+			yield return new WaitForSeconds(0.5f);
+			bubble.Cast();
+			yield return new WaitForSeconds(2f);
+
+			// Up past the top, then steer over it and let go. The lamp's base is part of the rock, so she lands beside it
+			Aim(rock - player.transform.position);
+			Hold(Key.W);
+			yield return Until(() => Vector2.Distance(new Vector2(player.transform.position.x, player.transform.position.z), new Vector2(rock.x, rock.z)) < 1.4f, 2.5f);
+			Release();
+			yield return Until(() => quests.HasGoal(ContentBuilderGoals.TillyLamp), 4f);
+			Check($"A real Bubble carries her up to relight the lamp (at {player.transform.position - rock})", quests.HasGoal(ContentBuilderGoals.TillyLamp));
+			yield return View("42d_lamp_lit", rock + new Vector3(3f, 1.5f, -3f), rock + Vector3.up * 0.8f);
+			yield return Report("tilly", "Tell Tilly the lamp is lit");
+
+			inventory.Add(database.FindItem("skyward_draught"), 1);
+			yield return Report("tilly", "Give Tilly a Skyward Draught");
+
+			World.TideStone Stone(int index) => GameObject.Find($"TideStone{index}").GetComponent<World.TideStone>();
+
+			var shore = At("ShoreMark");
+			yield return View("42e_tide_stones", shore + new Vector3(-8f, 6f, -14f), shore + new Vector3(-14f, 0f, 0f));
+
+			// Left standing, a stone goes under and the sea carries her back
+			movement.Teleport(shore + Vector3.up * 0.3f);
+			yield return new WaitForSeconds(0.8f);
+			yield return Until(() => Stone(0).IsAfloat && Stone(0).transform.position.y > 0.2f, 8f);
+			movement.Teleport(Stone(0).transform.position + Vector3.up * 0.3f);
+			yield return Until(() => !Stone(0).IsAfloat, 8f);
+			Check("The tide takes a stone from under her", !Stone(0).IsAfloat);
+			yield return Until(() => player.transform.position.y > -1f && movement.IsGrounded && Vector3.Distance(player.transform.position, shore) < 4f, 8f);
+			Check($"The sea gives her back at the shore (at {player.transform.position - shore})", Vector3.Distance(player.transform.position, shore) < 4f);
+
+			// Then hop them all, one after another, as they come up
+			movement.Teleport(shore + Vector3.up * 0.3f);
+			yield return new WaitForSeconds(0.8f);
+			var tideCourse = GameObject.Find("TideStones").GetComponent<World.TrialCourse>();
+			Check("The shore is remembered", tideCourse.Reached == 0);
+
+			for (var i = 0; i < 7; i++)
+			{
+				var index = i;
+				yield return Hop(null, () => Stone(index).transform.position, () =>
+				{
+					var stone = Stone(index);
+					var rising = stone.GetComponent<World.MovingPlatform>().Velocity.y > 0.05f;
+
+					return stone.IsAfloat && (rising && stone.transform.position.y > -0.5f || stone.transform.position.y > 0.25f);
+				});
+				Check($"Tide stone {i} can be hopped to", landed);
+			}
+
+			var islet = At("TideBell");
+			yield return Hop(null, () => islet);
+			Check("The last hop reaches the bell's rock", landed);
+			Shot("42f_tide_bell");
+			Pick("TideBell");
+
+			var tideLift = FindObjectsByType<World.TrialLift>(FindObjectsSortMode.None).OrderBy(found => Vector3.Distance(found.transform.position, islet)).First();
+			Check("A light on the rock offers the way back", tideLift.CanInteract);
+			tideLift.Interact(player.gameObject);
+			yield return new WaitForSeconds(0.3f);
+			Check("It carries her back to the shore", Vector3.Distance(player.transform.position, shore) < 3f);
+			yield return Report("tilly", "Give Tilly the bell", true);
+
+			// --- Nova ---
+			dayCycle.SkipTo(10f);
+			yield return new WaitForSeconds(0.3f);
+			yield return Meet("nova", "phoenix_claw", "The Claw of the Phoenix");
+
+			if (inventory.Count(database.FindItem("stardust")) < 4)
+				inventory.Add(database.FindItem("stardust"), 4 - inventory.Count(database.FindItem("stardust")));
+
+			yield return Report("nova", "Give Nova the stardust");
+
+			Build("telescope", new Vector3(-7f, 0f, 1f), "Nova");
+			yield return Report("nova", "Tell Nova about the telescope");
+
+			var nook = At("CometNookGoal");
+			var astra = At("Shrine_Astra");
+			var edge = astra + (nook - astra).normalized * 3.6f;
+			var blink = player.GetComponent<Spells.Effects.BlinkSpell>();
+
+			yield return Hop(edge, () => nook);
+			Check("The Comet Nook can't be jumped to", !quests.HasGoal(ContentBuilderGoals.NovaComet));
+
+			yield return Hop(edge, () => nook, null, blink.Cast);
+			yield return Until(() => quests.HasGoal(ContentBuilderGoals.NovaComet), 2f);
+			Check($"A real Blink crosses to the Comet Nook (at {player.transform.position - nook})", quests.HasGoal(ContentBuilderGoals.NovaComet));
+			Shot("43_comet_nook");
+			yield return Report("nova", "Tell Nova you reached the Nook");
+
+			var starlight = database.Recipes.First(recipe => recipe.Id == "starlight");
+			var scroll = FindObjectsByType<RecipeScroll>(FindObjectsSortMode.None).FirstOrDefault(found => found.name == "Scroll_starlight");
+			Check("Nova's recipe scroll lies on the ridge", scroll != null);
+			Check("Her recipe uses things the island grows", starlight.Output != null && starlight.Steps.Count >= 4);
+			inventory.Add(database.FindItem("starlight_cordial"), 1);
+			yield return Report("nova", "Give Nova a Starlight Cordial");
+
+			var firstStar = GameObject.Find("StarStep0");
+			var starCollider = firstStar.GetComponentInChildren<Collider>(true);
+			yield return new WaitForSeconds(0.2f);
+			Check("By day the constellation isn't there", !starCollider.enabled);
+
+			dayCycle.SkipTo(22f);
+			yield return new WaitForSeconds(0.4f);
+			Check("At night its stars can be stood on", starCollider.enabled);
+			yield return View("43b_constellation", firstStar.transform.parent.position + new Vector3(-13f, 9f, -14f), firstStar.transform.parent.position + Vector3.up * 7f);
+
+			yield return Hop(firstStar.transform.parent.position + new Vector3(-1f, 0.1f, 2f), () => At("StarStep0"));
+			Check("The first star can be reached from the ridge", landed);
+
+			foreach (var (from, to) in new[] { (0, 1), (7, 8) })
+			{
+				yield return Hop(At($"StarStep{from}"), () => At($"StarStep{to}"));
+				Check($"Star {from} to {to} can be jumped", landed);
+			}
+
+			Pick("FallenStar");
+			Shot("43c_fallen_star");
+			yield return Report("nova", "Give Nova the fallen star", true);
+
+			Check($"Everyone has moved in ({roster.Residents.Count} residents)", database.Companions.All(roster.IsResident));
+			dayCycle.SkipTo(9f);
+			Tap(Key.Escape);
+			yield return new WaitForSeconds(0.3f);
+		}
+
+		private static class ContentBuilderGoals
+		{
+			public const string EmberHiddenWay = "ember_hidden_way";
+
+			public const string HootThundercloud = "hoot_thundercloud";
+
+			public const string TillyLamp = "tilly_lamp";
+
+			public const string NovaComet = "nova_comet";
 		}
 
 		private IEnumerator FrameWitch(PlayerCharacter player, float distance)
@@ -1669,6 +2104,85 @@ namespace Debugging
 
 				yield return new WaitForSeconds(0.35f);
 			}
+		}
+
+		// The starter bed fits the witch and the hut, and she can walk to it from the door
+		private IEnumerator HutChecks()
+		{
+			var bedPiece = FindAnyObjectByType<Bed>();
+			var bedArt = bedPiece.GetComponentsInChildren<Renderer>().Where(renderer => renderer.enabled && renderer is MeshRenderer).Select(renderer => renderer.bounds).Aggregate((all, next) => { all.Encapsulate(next); return all; });
+			var bedLength = Mathf.Max(bedArt.size.x, bedArt.size.z);
+			var capsule = FindAnyObjectByType<Character.PlayerCharacter>().GetComponent<CapsuleCollider>().height;
+
+			Check($"The bed is longer than the witch is tall ({bedLength:0.00} m for {capsule:0.00} m)", bedLength >= capsule * 1.25f);
+			Check($"The bed stands inside the hut's walls ({bedArt.min.x:0.00} to {bedArt.max.x:0.00}, {bedArt.min.z:0.00} to {bedArt.max.z:0.00})",
+				bedArt.min.x > -1.9f && bedArt.max.x < 3.95f && bedArt.min.z > -1.9f && bedArt.max.z < 1.9f);
+
+			var blocked = new[] { new Vector3(-1f, 0f, -1.4f), new Vector3(-0.5f, 0f, -0.6f), new Vector3(0.6f, 0f, -0.4f), new Vector3(1.5f, 0f, -0.4f) }
+				.Where(point => Physics.CheckCapsule(point + Vector3.up * 0.5f, point + Vector3.up * 1.1f, 0.25f, 1 << 6, QueryTriggerInteraction.Ignore))
+				.ToList();
+
+			Check($"There's a clear way from the door to the bed ({blocked.Count} of the route blocked)", blocked.Count == 0);
+
+			// The roof lifted off to see the room
+			var roofRenderers = FindObjectsByType<PlacedPiece>(FindObjectsSortMode.None)
+				.Where(piece => piece.Definition.Snap == BuildSnap.Roof)
+				.SelectMany(piece => piece.GetComponentsInChildren<Renderer>())
+				.Where(renderer => renderer.enabled)
+				.ToList();
+
+			roofRenderers.ForEach(renderer => renderer.enabled = false);
+			yield return View("08d_hut_plan", new Vector3(1f, 7.5f, -3.5f), new Vector3(1f, 0f, 0f));
+			roofRenderers.ForEach(renderer => renderer.enabled = true);
+
+			yield return View("08e_hut_bed", new Vector3(-0.4f, 1.4f, -1.2f), new Vector3(3f, 0.6f, 0f));
+		}
+
+		// A save from before the east bay gets the bay, and a save with something built there keeps its shape, once
+		private IEnumerator OldHutSave()
+		{
+			var service = FindAnyObjectByType<HomeService>();
+			var current = new Data.Save.SaveData();
+			service.Write(current);
+
+			var json = JsonUtility.ToJson(current);
+
+			Data.Save.SaveData Old()
+			{
+				var old = JsonUtility.FromJson<Data.Save.SaveData>(json);
+				var home = old.Home;
+
+				home.HutWidened = false;
+				home.Pieces.RemoveAll(piece => piece.Starter && piece.Position.x > 2.5f && piece.Position.x < 3.5f);
+
+				foreach (var piece in home.Pieces.Where(piece => piece.Starter && piece.Id == "wall_timber" && Mathf.Approximately(piece.Position.x, 4f)))
+					piece.Position.x = 2f;
+
+				home.Pieces.Add(new Data.Save.PieceRecord { Id = "bed", Position = new Vector3(-1.2f, 0.2f, 1f), Yaw = 90f, Starter = true });
+
+				return old;
+			}
+
+			int Count(string id, float x) => FindObjectsByType<PlacedPiece>(FindObjectsSortMode.None).Count(piece => piece.Definition.Id == id && Mathf.Abs(piece.transform.position.x - x) < 0.1f);
+
+			service.Read(Old());
+			yield return null;
+			yield return null;
+
+			Check($"An old save's hut gains the east bay ({Count("floor_timber", 3f)} floors, {Count("roof_thatch", 3f)} roofs, {Count("wall_timber", 4f)} end walls, bed at x {FindAnyObjectByType<Bed>().transform.position.x:0.00})",
+				Count("floor_timber", 3f) == 2 && Count("roof_thatch", 3f) == 2 && Count("wall_timber", 4f) == 2 && Mathf.Abs(FindAnyObjectByType<Bed>().transform.position.x - HomeService.BedOffset.x) < 0.01f);
+
+			var builtOn = Old();
+			builtOn.Home.Pieces.Add(new Data.Save.PieceRecord { Id = "floor_timber", Position = new Vector3(3f, 0f, 3f - 2f), Yaw = 0f });
+			service.Read(builtOn);
+			yield return null;
+			yield return null;
+
+			Check($"An old save with something built there keeps its hut, with the bed clear of the wall (bed at x {FindAnyObjectByType<Bed>().transform.position.x:0.00})",
+				Count("wall_timber", 2f) == 2 && Count("wall_timber", 4f) == 0 && Mathf.Abs(FindAnyObjectByType<Bed>().transform.position.x + 0.95f) < 0.01f);
+
+			service.Read(JsonUtility.FromJson<Data.Save.SaveData>(json));
+			yield return null;
 		}
 
 		private IEnumerator View(string name, Vector3 position, Vector3 lookAt)

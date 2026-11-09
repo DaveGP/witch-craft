@@ -109,9 +109,9 @@ namespace UserInterface.Views
 
 		private const string KeyboardControls =
 			"<b><size=26>Controls  ·  keyboard and mouse</size></b>\n\n" +
-			"Move  <b>WASD</b>\nLook  <b>Mouse</b>\nJump (hold for higher)  <b>Space</b>\nSprint  <b>Shift</b>\nInteract  <b>E</b>\n" +
+			"Move  <b>WASD</b>\nLook  <b>Mouse</b>\nJump (hold for higher)  <b>Space</b>\nSprint  <b>Shift</b>\nInteract  <b>R</b>\n" +
 			"Broom on/off  <b>F</b>\nClimb / dive on broom  <b>Space / Ctrl</b>\n\n" +
-			"Ready a spell  <b>1-4</b>\nCast  <b>Left click</b>\nSpell alternate  <b>Right click</b>\nRotate  <b>Q / R</b>\nNext piece, push or pull  <b>Mouse wheel</b>\n\n" +
+			"Ready a spell  <b>1-4</b>\nCast  <b>Left click</b>\nSpell alternate  <b>Right click</b>\nRotate  <b>Q / E</b>\nNext piece, push or pull  <b>Mouse wheel</b>\n\n" +
 			"Satchel  <b>Tab</b>\nSpellbook  <b>B</b>\nMenu / back  <b>Esc</b>\nBellows / grind at the bench  <b>Space / G</b>";
 
 		private const string GamepadControls =

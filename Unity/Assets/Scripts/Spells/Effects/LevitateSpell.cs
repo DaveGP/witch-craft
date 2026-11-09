@@ -8,7 +8,7 @@ using Utilities;
 namespace Spells.Effects
 {
 	// Aer + Forma. Lifts furniture and crates on a ribbon of magic so the witch can rearrange her home:
-	// click to lift, steer with the camera, Q/R to turn, scroll to push it away or pull it close, click to set down.
+	// click to lift, steer with the camera, Q/E to turn, scroll to push it away or pull it close, click to set down.
 	public class LevitateSpell : SpellEffect
 	{
 		public override SpellEffectType Type => SpellEffectType.Levitate;
@@ -17,7 +17,7 @@ namespace Spells.Effects
 
 		public override string Status => held == null
 			? "Levitate: aim at furniture, a crate or a loose boulder and click to lift it"
-			: $"Levitating {held.name}: click to set down · Q/R turn · scroll push/pull · right-click to cancel";
+			: $"Levitating {held.name}: click to set down · Q/E turn · scroll push/pull · right-click to cancel";
 
 		[SerializeField] private float minDistance = 2.5f;
 

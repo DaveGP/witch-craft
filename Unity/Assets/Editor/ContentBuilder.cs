@@ -66,6 +66,12 @@ namespace WitchCraftEditor
 			Database.FindCompanion("bramble").RevealBook = Database.FindBook("eye_of_newt");
 			EditorUtility.SetDirty(Database.FindCompanion("bramble"));
 
+			foreach (var (companion, book) in new[] { ("ember", "lantern_hill"), ("hoot", "counted_stars"), ("tilly", "bubble_witch"), ("nova", "phoenix_claw") })
+			{
+				Database.FindCompanion(companion).RevealBook = Database.FindBook(book);
+				EditorUtility.SetDirty(Database.FindCompanion(companion));
+			}
+
 			EditorUtility.SetDirty(Database);
 			AssetDatabase.SaveAssets();
 
@@ -112,6 +118,12 @@ namespace WitchCraftEditor
 			AddItem("pearl", "Pearl", ItemCategory.Material, new Color(0.95f, 0.95f, 1f), "A rare pearl from one of Tidewater's giant clams.");
 			AddItem("brambles_spectacles", "Bramble's Spectacles", ItemCategory.Keepsake, new Color(0.8f, 0.72f, 0.45f), "Small round spectacles, slightly bent. They smell of hedge.");
 			AddItem("winter_acorn", "Bramble's Winter Acorn", ItemCategory.Keepsake, new Color(0.72f, 0.5f, 0.26f), "The last of a very old winter store, from the nest atop the Old Oak.");
+			AddItem("embers_lantern", "Ember's Lantern", ItemCategory.Keepsake, new Color(1f, 0.6f, 0.25f), "An old brass lantern, warm to the touch though nothing is lit inside.");
+			AddItem("star_chart_page", "A Page of Star Chart", ItemCategory.Keepsake, new Color(0.45f, 0.5f, 0.85f), "Ink stars on salt-stained paper, in very careful owlish handwriting.");
+			AddItem("star_lens", "Hoot's Star Lens", ItemCategory.Keepsake, new Color(0.75f, 0.85f, 1f), "A lens as big as a saucer. Everything through it is further away and more interesting.");
+			AddItem("tillys_shell", "Tilly's Shell", ItemCategory.Keepsake, new Color(0.95f, 0.75f, 0.7f), "A pink shell, worn smooth. Hold it to your ear and it sounds a bit like someone laughing.");
+			AddItem("tide_bell", "Pearl's Tide Bell", ItemCategory.Keepsake, new Color(0.85f, 0.75f, 0.45f), "A little bell gone green with the sea. It only rings when the tide turns.");
+			AddItem("fallen_star", "A Fallen Star", ItemCategory.Keepsake, new Color(1f, 0.9f, 0.55f), "Smaller than you would think, and it hums.");
 
 			AddItem("crystal", "Crystal", ItemCategory.Material, new Color(0.6f, 0.9f, 1f), "Humming crystal from the cave. Makes glass and lamps.");
 
@@ -121,6 +133,7 @@ namespace WitchCraftEditor
 			AddPotion("glimmer_draught", "Glimmer Draught", new Color(0.55f, 1f, 0.9f), PotionEffect.Glimmer, 90f, "You glow softly, and hidden paths shimmer into being.");
 			AddPotion("skyward_draught", "Skyward Draught", new Color(0.65f, 0.7f, 1f), PotionEffect.Skyward, 30f, "Your broom will not tire for a while.");
 			AddPotion("seafoam_draught", "Seafoam Draught", new Color(0.55f, 0.85f, 0.85f), PotionEffect.Tidewalk, 90f, "The sea holds you up like an old friend. Walk on water for a while.");
+			AddPotion("starlight_cordial", "Starlight Cordial", new Color(1f, 0.9f, 0.6f), PotionEffect.Glimmer, 90f, "Bottled starlight. You shine a little, and hidden paths shimmer into being.");
 			AddPotion("murky_sludge", "Murky Sludge", new Color(0.42f, 0.42f, 0.36f), PotionEffect.None, 0f, "A failed brew. It smells like regret.");
 		}
 
@@ -265,6 +278,9 @@ namespace WitchCraftEditor
 			AddRecipe("seafoam", "Seafoam Draught", "seafoam_draught", "Tilly's grandmother's recipe, for visiting friends across the water.",
 				Pour("spring_water"), Whole("kelp", 2), Boil(2), Ground("glowcap"), Bottle());
 
+			AddRecipe("starlight", "Starlight Cordial", "starlight_cordial", "Nova's recipe, in glittery handwriting that won't stay still.",
+				Pour("moon_dew"), Ground("stardust", 2), Boil(1), Whole("moonpetal"), Bottle());
+
 			Database.FailedBrew = items["murky_sludge"];
 		}
 
@@ -342,6 +358,8 @@ namespace WitchCraftEditor
 			Furniture("glowcap_lamp", "Glowcap Lamp", 3, GlowcapLamp(), ("crystal", 2), ("clay", 1));
 			Furniture("shell_lamp", "Shell Lamp", 1, ShellLamp(), ("seashell", 3), ("pearl", 1));
 			Furniture("telescope", "Telescope", 2, Telescope(), ("timber", 2), ("crystal", 2), ("stardust", 1));
+			Furniture("owl_perch", "Owl Perch", 1, OwlPerch(), ("timber", 2), ("reed", 1));
+			Furniture("washtub", "Seashell Washtub", 1, Washtub(), ("clay", 3), ("seashell", 2), ("pearl", 1));
 		}
 
 		private static void Structure(string id, string name, BuildSnap snap, int level, GameObject prefab, params (string item, int amount)[] cost)
@@ -355,7 +373,7 @@ namespace WitchCraftEditor
 		{
 			{ "wall_window", 1 }, { "roof_thatch", 1 }, { "roof_slate", 1 },
 			{ "bed", 3 }, { "table", 2 }, { "chair", 1 }, { "rug", 2 }, { "cat_bed", 2 }, { "planter", 2 },
-			{ "lamp", 2 }, { "shell_lamp", 3 }, { "telescope", 3 }, { "bookshelf", 3 }, { "potion_shelf", 2 }, { "armchair", 4 }, { "glowcap_lamp", 4 },
+			{ "lamp", 2 }, { "shell_lamp", 3 }, { "telescope", 3 }, { "bookshelf", 3 }, { "potion_shelf", 2 }, { "armchair", 4 }, { "glowcap_lamp", 4 }, { "owl_perch", 2 }, { "washtub", 3 },
 		};
 
 		private static readonly HashSet<string> paintableMaterials = new()
@@ -520,18 +538,20 @@ namespace WitchCraftEditor
 			var root = Root("Bed");
 			var t = root.transform;
 
-			Prim(PrimitiveType.Cube, "Frame", t, new Vector3(0, 0.18f, 0), new Vector3(1.05f, 0.36f, 2f), Wood);
-			Prim(PrimitiveType.Cube, "Mattress", t, new Vector3(0, 0.42f, -0.02f), new Vector3(0.95f, 0.16f, 1.85f), Cloth("Cream", new Color(0.97f, 0.93f, 0.85f)), false);
-			Prim(PrimitiveType.Cube, "Quilt", t, new Vector3(0, 0.52f, -0.3f), new Vector3(0.98f, 0.06f, 1.25f), Cloth("Plum", new Color(0.55f, 0.32f, 0.6f)), false);
-			Prim(PrimitiveType.Cube, "Pillow", t, new Vector3(0, 0.56f, 0.68f), new Vector3(0.65f, 0.14f, 0.35f), Cloth("White", Color.white), false);
-			Prim(PrimitiveType.Cube, "Headboard", t, new Vector3(0, 0.55f, 0.97f), new Vector3(1.05f, 1.1f, 0.08f), Wood, false);
+			// Long enough for the witch to lie down in, and the shape of the pack's double bed so its art fits at this
+			// length. The head is at -z, as the art's is
+			Prim(PrimitiveType.Cube, "Frame", t, new Vector3(0, 0.18f, 0), new Vector3(1.6f, 0.36f, 1.8f), Wood);
+			Prim(PrimitiveType.Cube, "Mattress", t, new Vector3(0, 0.42f, 0.02f), new Vector3(1.5f, 0.16f, 1.68f), Cloth("Cream", new Color(0.97f, 0.93f, 0.85f)), false);
+			Prim(PrimitiveType.Cube, "Quilt", t, new Vector3(0, 0.52f, 0.28f), new Vector3(1.53f, 0.06f, 1.14f), Cloth("Plum", new Color(0.55f, 0.32f, 0.6f)), false);
+			Prim(PrimitiveType.Cube, "Pillow", t, new Vector3(0, 0.56f, -0.6f), new Vector3(1.1f, 0.14f, 0.35f), Cloth("White", Color.white), false);
+			Prim(PrimitiveType.Cube, "Headboard", t, new Vector3(0, 0.55f, -0.87f), new Vector3(1.6f, 1.1f, 0.08f), Wood, false);
 
 			root.AddComponent<Bed>();
 
 			AddPaintable(root);
 
 			var zone = Node("Interact", t, new Vector3(0, 0.6f, 0));
-			Trigger(zone, 1.1f);
+			Trigger(zone, 1.4f);
 
 			SetLayer(root, EnvironmentLayer);
 			zone.layer = Interactable;
@@ -803,6 +823,45 @@ namespace WitchCraftEditor
 			return Save(root, "Furniture");
 		}
 
+		private static GameObject OwlPerch()
+		{
+			var root = Root("OwlPerch");
+			var t = root.transform;
+
+			Prim(PrimitiveType.Cylinder, "Foot", t, new Vector3(0, 0.05f, 0), new Vector3(0.7f, 0.05f, 0.7f), Wood);
+			Prim(PrimitiveType.Cylinder, "Post", t, new Vector3(0, 0.95f, 0), new Vector3(0.12f, 0.9f, 0.12f), Wood);
+			Prim(PrimitiveType.Cylinder, "Bar", t, new Vector3(0, 1.85f, 0), new Vector3(0.09f, 0.55f, 0.09f), Wood, false, new Vector3(0, 0, 90));
+
+			foreach (var side in new[] { -0.55f, 0.55f })
+				Prim(PrimitiveType.Sphere, "Knob", t, new Vector3(side, 1.85f, 0), Vector3.one * 0.14f, Cloth("Plum", new Color(0.55f, 0.32f, 0.6f)), false);
+
+			AddPaintable(root);
+			SetLayer(root, EnvironmentLayer);
+
+			return SavePrefab(root, $"{PrefabFolder}/Furniture/{root.name}.prefab");
+		}
+
+		private static GameObject Washtub()
+		{
+			var root = Root("Washtub");
+			var t = root.transform;
+
+			Prim(PrimitiveType.Cylinder, "Tub", t, new Vector3(0, 0.28f, 0), new Vector3(1.3f, 0.28f, 1.3f), Lit("Clay", new Color(0.78f, 0.46f, 0.35f)));
+			Prim(PrimitiveType.Cylinder, "Water", t, new Vector3(0, 0.56f, 0), new Vector3(1.14f, 0.01f, 1.14f), Lit("TubWater", new Color(0.55f, 0.85f, 0.9f), 0.9f), false);
+
+			for (var i = 0; i < 6; i++)
+			{
+				var angle = i * 60f * Mathf.Deg2Rad;
+
+				Prim(PrimitiveType.Sphere, "Shell", t, new Vector3(Mathf.Cos(angle) * 0.66f, 0.56f, Mathf.Sin(angle) * 0.66f), new Vector3(0.2f, 0.09f, 0.24f), Lit("TubShell", new Color(0.98f, 0.82f, 0.78f), 0.5f), false, new Vector3(0, i * 60f, 0));
+			}
+
+			AddPaintable(root);
+			SetLayer(root, EnvironmentLayer);
+
+			return SavePrefab(root, $"{PrefabFolder}/Furniture/{root.name}.prefab");
+		}
+
 		private static GameObject GlowcapLamp()
 		{
 			var root = Root("GlowcapLamp");
@@ -826,13 +885,28 @@ namespace WitchCraftEditor
 
 			var pip = AddCompanion("pip", "Pip", "Frog", new Color(0.45f, 0.82f, 0.38f), Frog(),
 				"\"Ribbit! Oh! A witch! I've always wanted to live somewhere with a roof. Ponds are so... damp.\"",
-				"\"If you brought me three Glowcaps, I'd hop right over to your house. They make the best night-lights.\"",
+				"\"I'd hop right over to your house, if you'd have me. I'd just need a couple of things. Frogs are very particular.\"",
 				("glowcap", 3),
 				"\"Ribbit-ribbit! Wait for me, I'll catch up. Probably. Frogs are not fast walkers.\"",
 				new[] { "\"Did you know lily pads are just pond plates?\"", "\"I counted the stars last night. I got to eleven and fell asleep.\"", "\"{name}! {name}! ...Nothing. I just like saying it.\"", "\"Sable keeps watching me. I don't think she wants to be friends. I think she wants a snack.\"" },
 				new[] { "glowcap", "wild_berry", "moonpetal" });
 
 			pip.FavouriteFurniture = Database.FindBuildPiece("planter");
+
+			pip.Whereabouts = "by the lily pads at the pond, to the west";
+			pip.Expectant = "\"Ooh! Ooh! Is it for me? Is it? Ribbit?\"";
+
+			AddQuest(pip, "Bring Pip three Glowcaps (they glow in shady spots)",
+				"\"Three Glowcaps would do it. They glow in shady places, and I can't sleep without a night-light. Don't tell the newts.\"",
+				"Give Pip three Glowcaps",
+				"\"Oh, they're perfect. Look at them. I've named this one Gerald.\"",
+				item: "glowcap", amount: 3);
+
+			AddQuest(pip, "Conjure a Herb Planter of your own at home (clay comes from the pond bank)",
+				"\"One last thing. Your garden needs something a frog can sit in. Damp, but not pond damp. A Herb Planter that you made yourself, with your own spell. Then I'll come, I promise.\"",
+				"Tell Pip about the planter",
+				"\"A planter of my very own! Damp, but not too damp. You've thought of everything.\"",
+				piece: "planter");
 
 			AddReward(pip, 3, recipes["glimmer"], null, "\"Here, my family's secret: Glimmer Draught. Moon Dew, two ground Glowcaps, boil, a Moonpetal, boil again. You'll sparkle!\"");
 			AddReward(pip, 9, null, null, "\"You're my best friend, {name}. Don't tell the newts.\"");
@@ -884,20 +958,53 @@ namespace WitchCraftEditor
 
 			var hoot = AddCompanion("hoot", "Hoot", "Owl", new Color(0.78f, 0.66f, 0.5f), Owl(),
 				"\"Hoo. A visitor, all the way up here. You must be a determined sort of witch.\"",
-				"\"I'd come down to live with you, but my wings are tired. A Swiftness Brew would see me there in no time.\"",
+				"\"I'd come down to live with you, I think. There are a few matters to settle first. Owls don't rush.\"",
 				("swiftness_brew", 1),
 				"\"Hoo hoo! Already I feel younger. I'll meet you at your hearth.\"",
 				new[] { "\"From my perch, your home looks like a little lantern.\"", "\"Wisdom is mostly sitting still and listening. And snacks.\"", "\"Hoo. {name}. A good, sensible name. Almost owlish.\"", "\"The fox spirit in the crystal cave is lonely. Bring her something that glows.\"", "\"Far to the north, past the sea stacks, there's an island with a turtle who never hurries. A broom could hop the stacks.\"" },
 				new[] { "moonpetal", "feather_down", "leaping_tonic" });
 
 			hoot.Nocturnal = true;
-			hoot.FavouriteFurniture = Database.FindBuildPiece("bookshelf");
+			hoot.FavouriteFurniture = Database.FindBuildPiece("owl_perch");
+
+			hoot.Whereabouts = "up on the sky island, in his nest on the stump";
+			hoot.Expectant = "\"Hoo. You have the look of an owl with news.\"";
+
+			AddQuest(hoot, "Find the page of Hoot's star chart, blown north to the last sea stack",
+				"\"You've read my little book, then. There's a chapter missing. A page of my star chart blew off in the spring gales and I watched it go, north, over the sea stacks. It came down on the last of them. An owl remembers these things. An owl does not, however, fly over the sea at his age.\"",
+				"Give Hoot the star chart",
+				"\"The Great Ladle! I'd have sworn it had more handle than that. Hoo. Salt damage.\"",
+				item: "star_chart_page");
+
+			AddQuest(hoot, "Conjure an Owl Perch at home",
+				"\"I can't be expected to live on a shelf, however well read it is. An owl wants a proper perch. Two timber and a bit of reed, conjured by your own hand, and put it somewhere with a view.\"",
+				"Tell Hoot about the perch",
+				"\"A perch. A real one. You have no idea how long I have been sitting on this stump.\"",
+				piece: "owl_perch");
+
+			AddQuest(hoot, "Blow the thundercloud off Hoot's nest with Gust (inscribe Aer + Motus; the Motus shrine is on the spire's summit)",
+				"\"Now, this cloud. It rolled in a week ago and it will not move. It rains on nobody but me. Aer and Motus on one page make a Gust, if you've found the Motus glyph, up on the spire's summit, just below us. Stand beneath it, look at it, and give it a good shove.\"",
+				"Tell Hoot the cloud has gone",
+				"\"Sunshine! I'd forgotten I was this colour.\"",
+				goal: HootThundercloudGoal);
+
+			AddQuest(hoot, "Brew a Swiftness Brew and bring Hoot one",
+				"\"My wings are stiff from all that damp. A Swiftness Brew would see me to your hearth in no time. Nettles, lavender, you know the one.\"",
+				"Give Hoot a Swiftness Brew",
+				"\"Hoo! Hoo hoo! That's the stuff. Oh, I can feel my feathers.\"",
+				item: "swiftness_brew");
+
+			AddQuest(hoot, "Climb the Owl's Stair above the isle for his star lens",
+				"\"One last errand. My star lens is at the top of the stair, the stones you see hanging over the isle. They were built by owls, for owls, so the winds up there won't let a broom near them. One of them drifts about, so mind your timing. Fall, and you'll only land back here, and I shall try not to laugh.\"",
+				"Give Hoot the star lens",
+				"\"There she is. Now then, let's have a look at you. Hoo. Further away, and more interesting.\"",
+				item: "star_lens");
 
 			AddReward(hoot, 4, recipes["skyward"], null, "\"Take this: Skyward Draught. Spring Water, a Moonpetal, ground Feather Down, Ember Moss, and three long boils. Your broom will never tire.\"");
 
 			var ember = AddCompanion("ember", "Ember", "Fox Spirit", new Color(1f, 0.55f, 0.25f), Fox(),
 				"\"...You can see me? Most people only see a flicker. I am Ember.\"",
-				"\"It's so dark down here. If you brought me a Glimmer Draught, I think I could find my way out.\"",
+				"\"It's so dark down here. I think I could find my way out, with a little help.\"",
 				("glimmer_draught", 1),
 				"\"It's so bright! Thank you, witch. I will keep your hearth warm, always.\"",
 				new[] { "\"Your hearth is the cosiest fire I've ever slept beside.\"", "\"When you're out late, {name}, I keep the fire bright so you can find your way back.\"", "\"Crystals hum if you listen closely. These ones hum in B flat.\"", "\"Pip asked if I was a very orange dog. I have decided to allow it.\"" },
@@ -905,9 +1012,36 @@ namespace WitchCraftEditor
 
 			ember.FavouriteFurniture = Database.FindBuildPiece("lamp");
 
+			ember.Whereabouts = "deep in the crystal cave, past the hills to the south east";
+			ember.Expectant = "\"...You came back. People don't, usually.\"";
+
+			AddQuest(ember, "Conjure a Crystal Lamp of your own at home",
+				"\"You read my story. Then you know I've lost my lantern, and that I don't do well in the dark. Before I could ever leave here, I'd need to know there was a light waiting. Make a Crystal Lamp with your own spell. One crystal, one stone. They're just here, on the walls.\"",
+				"Tell Ember about the lamp",
+				"\"You left it lit? For me? ...Nobody has ever left a light on for me.\"",
+				piece: "lamp");
+
+			AddQuest(ember, "Brew a Glimmer Draught and bring Ember one (Pip shares the recipe once settled in at home)",
+				"\"I need to see the way out, and to see it I need a little glimmer in me. The frog at the pond has the recipe. Pip gives it to friends, once they've moved in and had a morning to think about it.\"",
+				"Give Ember a Glimmer Draught",
+				"\"It's so bright! Oh. Oh, I can see all the way to the wall.\"",
+				item: "glimmer_draught");
+
+			AddQuest(ember, "Find the hidden way up Ember's Chimney, east of the cave, with a Wisp (inscribe Lux + Vita)",
+				"\"My lantern's up the Chimney, the hollow rock on the far side of this hill. I dropped it running. Partway up the ledges simply stop, unless you bring your own light. Lux and Vita together make a Wisp. Lux is on the sky island and Vita on the pond's tall column. Call one and the stones will come.\"",
+				"Tell Ember you found the way",
+				"\"You saw them! They've been there all this time, and I never had the light to see them by.\"",
+				goal: EmberHiddenWayGoal);
+
+			AddQuest(ember, "Climb Ember's Chimney to the very top and bring back her lantern",
+				"\"Then there's only the rest of the climb. It's further than it looks and darker than you'd like. The lantern's at the very top, where I sat and cried about it for rather a long time. If you fall, the post at the bottom will lift you to the last light you reached.\"",
+				"Give Ember her lantern",
+				"\"My lantern. It's gone out, of course. It doesn't matter. I know how to fix that.\"",
+				item: "embers_lantern");
+
 			var tilly = AddCompanion("tilly", "Tilly", "Turtle", new Color(0.4f, 0.68f, 0.55f), Turtle(),
 				"\"Oh, hello dear. Slowly does it. I'm Tilly. I've been sunning myself on this beach since before the sea stacks were stacked.\"",
-				"\"I've always fancied a garden to doze in. Bring me three pearls from the giant clams and I'll make the trip. It may take me a while.\"",
+				"\"I've always fancied a garden to doze in. I'll make the trip, dear, if you'll do me a few small kindnesses first. It may take us a while.\"",
 				("pearl", 3),
 				"\"Off we go then. Don't wait up, I'll be there by supper. Possibly next supper.\"",
 				new[] { "\"Hurrying is for crabs.\"", "\"{name}, dear, you do far too much. Sit down for a century or so.\"", "\"When the sea is calm you can walk on it, if you know the right brew.\"", "\"That little star sprite up on the ridge only comes out at night. Lovely girl. Terribly bright.\"" },
@@ -915,11 +1049,44 @@ namespace WitchCraftEditor
 
 			tilly.FavouriteFurniture = Database.FindBuildPiece("shell_lamp");
 
+			tilly.Whereabouts = "on the south beach of Tidewater Isle, across the sea stacks";
+			tilly.Expectant = "\"There you are, dear. No hurry. Take your time. I do.\"";
+
+			AddQuest(tilly, "Find Tilly's shell, out on the reef rocks east of Tidewater",
+				"\"You've read about Pearl, then. Before I go anywhere I'd like my shell, the pink one she gave me. It washed out to the reef, on the stepping rocks to the east. I'd fetch it myself, but it would be next spring by the time I got there.\"",
+				"Give Tilly her shell",
+				"\"There. Listen to that. You can't hear it, dear, but I can.\"",
+				item: "tillys_shell");
+
+			AddQuest(tilly, "Conjure a Seashell Washtub at home (a pearl from a giant clam, shells and clay)",
+				"\"A turtle can't live dry, you know. I'd want a proper washtub. Clay, a couple of shells, and a pearl from one of those great clams to keep the water sweet. Conjure me one, dear, and I'll start thinking about packing.\"",
+				"Tell Tilly about the washtub",
+				"\"With shells round the edge? Oh, you are a dear. I shall get in it and not get out.\"",
+				piece: "washtub");
+
+			AddQuest(tilly, "Bubble up the old lighthouse rock and relight Pearl's lamp (inscribe Aqua + Aer; the Aqua shrine is on the reef)",
+				"\"One thing I've never been able to do. The lamp on the old lighthouse rock, up the beach, has been out since the storm. The sides are too steep for anyone, and the wind won't let a broom near. Pearl went up in a bubble. Aqua and Air, dear, on one page. Stand close, float up, steer yourself on top and light it for me.\"",
+				"Tell Tilly the lamp is lit",
+				"\"I saw it from here. I've been looking at that rock for a very long time, dear. Thank you. Now let's say no more about it.\"",
+				goal: TillyLampGoal);
+
+			AddQuest(tilly, "Brew a Skyward Draught and bring Tilly one (Hoot shares the recipe once settled in at home)",
+				"\"Now then, the journey. I've thought about it, and I've decided not to walk. A Skyward Draught on the back of your broom ought to do. It's the owl's recipe, so you'll have to be friends with him. I can wait. I'm good at it.\"",
+				"Give Tilly a Skyward Draught",
+				"\"Goodness, that's strong. I can see my house from here, and I've not moved.\"",
+				item: "skyward_draught");
+
+			AddQuest(tilly, "Hop the tide stones west of the beach and fetch Pearl's bell (they sink, so keep moving)",
+				"\"Last thing, and then I'm yours. Pearl's bell is on the rock off the west beach. You get there by the tide stones, which come up and go down, one after the other, and don't wait for anybody. Hurrying is for crabs, as a rule. This is the exception.\"",
+				"Give Tilly the bell",
+				"\"Oh, it still rings. There now. I'm ready, dear. I've been ready for ages, really.\"",
+				item: "tide_bell");
+
 			AddReward(tilly, 4, recipes["seafoam"], null, "\"Here's my grandmother's Seafoam Draught. Spring Water, two Kelp, boil twice, then a ground Glowcap. The sea will hold you up like a friend.\"");
 
 			var nova = AddCompanion("nova", "Nova", "Star Sprite", new Color(1f, 0.88f, 0.55f), StarSprite(),
 				"\"Twinkle! A visitor from all the way down there? Nobody visits!\"",
-				"\"My light's been fading lately. Four pinches of stardust would brighten me right up. It only settles up here after dark.\"",
+				"\"I'd love to come and live somewhere with people in it! But there's lots to do first. Lots and lots!\"",
 				("stardust", 4),
 				"\"Ooh, a real house, with a roof to sit on! I'll shine for you every night.\"",
 				new[] { "\"I can see your house from here. It's the cosy little light.\"", "\"Stars don't walk. We sort of... skip.\"", "\"I wrote your name in the sky last night, {name}! Well, the first letter. Then I got distracted.\"", "\"Have you seen a telescope? I'd love to see the stars from the other side.\"" },
@@ -928,14 +1095,55 @@ namespace WitchCraftEditor
 			nova.Nocturnal = true;
 			nova.FavouriteFurniture = Database.FindBuildPiece("telescope");
 
-			AddReward(nova, 5, null, null, "\"A secret, from one star to another: Astra and Motus together make a star's quick step. Try it in your spellbook!\"");
+			nova.Whereabouts = "high on Starfall Ridge, above Tidewater, best visited after dark";
+			nova.Expectant = "\"Twinkle! You're back! Was it good? Is it now? Did you bring it?\"";
 
-			AddReward(ember, 6, null, null, "\"I will tell you a secret, friend: light and life together make a little friend of their own. Lux and Vita.\"");
+			AddQuest(nova, "Scoop up four pinches of stardust on Starfall Ridge, after dark",
+				"\"You found the Phoenix story! I left it there for someone clever. My light's been fading, though, so first things first: four pinches of stardust. It only settles up here after dark.\"",
+				"Give Nova the stardust",
+				"\"Mmm. Oh, that's so much better. Am I glowing? I'm glowing.\"",
+				item: "stardust", amount: 4);
+
+			AddQuest(nova, "Conjure a Telescope at home (home level 2)",
+				"\"I've looked at your house from the top. Now I want to look at the top from your house! Build a telescope, for the other side of the stars. You'll need a grown-up home for that, and a bit of stardust.\"",
+				"Tell Nova about the telescope",
+				"\"Which way up does it go? Don't tell me. I want to be surprised.\"",
+				piece: "telescope");
+
+			AddQuest(nova, "Blink across to the Comet Nook, beyond the Astra isle (inscribe Astra + Motus)",
+				"\"Now try my favourite thing! Astra and Motus make a star's quick step, and the Comet Nook is just the place for it, that scrap of rock past the Astra isle. Run, jump, and step through the air. If you get there, shout. I'll hear.\"",
+				"Tell Nova you reached the Nook",
+				"\"I heard! Everybody heard! Well done, you! Stars don't walk, you know. We sort of... do that.\"",
+				goal: NovaCometGoal);
+
+			AddQuest(nova, "Brew a Starlight Cordial and bring Nova one (her recipe is the scroll by her isle's edge)",
+				"\"I'll be leaving the sky, so I'll need something to remember it by. There's a scroll of mine over there with the Starlight Cordial on it. Moon Dew, ground stardust, a Moonpetal. Bring me a bottle and I'll keep it by the window.\"",
+				"Give Nova a Starlight Cordial",
+				"\"It tastes of the top of the sky! And a little of Tuesday.\"",
+				item: "starlight_cordial");
+
+			AddQuest(nova, "Climb the constellation over the ridge at night, and catch the fallen star at its tip",
+				"\"Last one, and it's the best one. After dark, the stars over this ridge come low enough to stand on. Climb them, right to the tip of the Ladle, where a little star has fallen and got stuck. They go out at dawn, so don't dawdle. Bring it to me and I'll come home with you.\"",
+				"Give Nova the fallen star",
+				"\"You got it! It's all right, little one. Oh, she's fine. Ooh, a real house, with a roof to sit on!\"",
+				item: "fallen_star");
+
+			AddReward(nova, 5, null, null, "\"I wrote the rest of your name, {name}! It took all night. It's over the east, if you look up.\"");
+
+			AddReward(ember, 6, null, null, "\"I keep your lantern lit now, friend. When you're out late, look for it. I will always be holding it up.\"");
 		}
 
 		public const string BrambleBurrowGoal = "bramble_burrow";
 
-		private static void AddQuest(CompanionDefinition companion, string objective, string ask, string offer, string thanks, string item = null, string piece = null, string goal = null)
+		public const string EmberHiddenWayGoal = "ember_hidden_way";
+
+		public const string HootThundercloudGoal = "hoot_thundercloud";
+
+		public const string TillyLampGoal = "tilly_lamp";
+
+		public const string NovaCometGoal = "nova_comet";
+
+		private static void AddQuest(CompanionDefinition companion, string objective, string ask, string offer, string thanks, string item = null, string piece = null, string goal = null, int amount = 1)
 		{
 			companion.Quests.Add(new QuestStep
 			{
@@ -943,7 +1151,7 @@ namespace WitchCraftEditor
 				Ask = ask,
 				Offer = offer,
 				Thanks = thanks,
-				Needs = item != null ? new ItemStack(items[item], 1) : new ItemStack(),
+				Needs = item != null ? new ItemStack(items[item], amount) : new ItemStack(),
 				Piece = piece != null ? Database.FindBuildPiece(piece) : null,
 				Goal = goal ?? "",
 			});

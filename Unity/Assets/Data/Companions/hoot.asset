@@ -20,16 +20,77 @@ MonoBehaviour:
   Nocturnal: 1
   Greeting: '"Hoo. A visitor, all the way up here. You must be a determined sort
     of witch."'
-  Plea: '"I''d come down to live with you, but my wings are tired. A Swiftness Brew
-    would see me there in no time."'
+  Plea: '"I''d come down to live with you, I think. There are a few matters to settle
+    first. Owls don''t rush."'
   RecruitGift:
     Item: {fileID: 11400000, guid: 4ba4f1c8ab72043a3b35ddda89ef478b, type: 2}
     Amount: 1
   MoveInLine: '"Hoo hoo! Already I feel younger. I''ll meet you at your hearth."'
-  RevealBook: {fileID: 0}
-  Whereabouts: 
-  Quests: []
-  Expectant: 
+  RevealBook: {fileID: 11400000, guid: cfffb5757ddf5410da6b2897ccbb593b, type: 2}
+  Whereabouts: up on the sky island, in his nest on the stump
+  Quests:
+  - Objective: Find the page of Hoot's star chart, blown north to the last sea stack
+    Ask: '"You''ve read my little book, then. There''s a chapter missing. A page
+      of my star chart blew off in the spring gales and I watched it go, north, over
+      the sea stacks. It came down on the last of them. An owl remembers these things.
+      An owl does not, however, fly over the sea at his age."'
+    Offer: Give Hoot the star chart
+    Thanks: '"The Great Ladle! I''d have sworn it had more handle than that. Hoo.
+      Salt damage."'
+    Needs:
+      Item: {fileID: 11400000, guid: caad3e1a64b8446179a09e71bb99747e, type: 2}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: 
+  - Objective: Conjure an Owl Perch at home
+    Ask: '"I can''t be expected to live on a shelf, however well read it is. An owl
+      wants a proper perch. Two timber and a bit of reed, conjured by your own hand,
+      and put it somewhere with a view."'
+    Offer: Tell Hoot about the perch
+    Thanks: '"A perch. A real one. You have no idea how long I have been sitting
+      on this stump."'
+    Needs:
+      Item: {fileID: 0}
+      Amount: 1
+    Piece: {fileID: 11400000, guid: 5c4b6d4cc7e894232ad12535de8a08c0, type: 2}
+    Goal: 
+  - Objective: Blow the thundercloud off Hoot's nest with Gust (inscribe Aer + Motus;
+      the Motus shrine is on the spire's summit)
+    Ask: '"Now, this cloud. It rolled in a week ago and it will not move. It rains
+      on nobody but me. Aer and Motus on one page make a Gust, if you''ve found the
+      Motus glyph, up on the spire''s summit, just below us. Stand beneath it, look
+      at it, and give it a good shove."'
+    Offer: Tell Hoot the cloud has gone
+    Thanks: '"Sunshine! I''d forgotten I was this colour."'
+    Needs:
+      Item: {fileID: 0}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: hoot_thundercloud
+  - Objective: Brew a Swiftness Brew and bring Hoot one
+    Ask: '"My wings are stiff from all that damp. A Swiftness Brew would see me to
+      your hearth in no time. Nettles, lavender, you know the one."'
+    Offer: Give Hoot a Swiftness Brew
+    Thanks: '"Hoo! Hoo hoo! That''s the stuff. Oh, I can feel my feathers."'
+    Needs:
+      Item: {fileID: 11400000, guid: 4ba4f1c8ab72043a3b35ddda89ef478b, type: 2}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: 
+  - Objective: Climb the Owl's Stair above the isle for his star lens
+    Ask: '"One last errand. My star lens is at the top of the stair, the stones you
+      see hanging over the isle. They were built by owls, for owls, so the winds
+      up there won''t let a broom near them. One of them drifts about, so mind your
+      timing. Fall, and you''ll only land back here, and I shall try not to laugh."'
+    Offer: Give Hoot the star lens
+    Thanks: '"There she is. Now then, let''s have a look at you. Hoo. Further away,
+      and more interesting."'
+    Needs:
+      Item: {fileID: 11400000, guid: a11ba5420f97a4db29f3472463c2115f, type: 2}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: 
+  Expectant: '"Hoo. You have the look of an owl with news."'
   ChatLines:
   - '"From my perch, your home looks like a little lantern."'
   - '"Wisdom is mostly sitting still and listening. And snacks."'
@@ -41,7 +102,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 00f614802af1f4c6d80c57bbc0bfebdc, type: 2}
   - {fileID: 11400000, guid: cded7103c10224607b67ac8943dbbe89, type: 2}
   - {fileID: 11400000, guid: 59bea374c70534337b136bcc1d51039f, type: 2}
-  FavouriteFurniture: {fileID: 11400000, guid: 275b4473843de469d99c725a0b2ca21f, type: 2}
+  FavouriteFurniture: {fileID: 11400000, guid: 5c4b6d4cc7e894232ad12535de8a08c0, type: 2}
   Rewards:
   - Friendship: 4
     Recipe: {fileID: 11400000, guid: 50856f6be3f9f4f39b1608decc0f257d, type: 2}

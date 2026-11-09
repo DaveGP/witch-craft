@@ -136,7 +136,7 @@ namespace Tutorial
 
 			steps.Add(new Step(
 				"Conjure a floor on your plot: aim inside the golden border and click",
-				"Sable: \"Build something inside the golden border. Scroll to pick a piece, Q/R to turn it.\"",
+				"Sable: \"Build something inside the golden border. Scroll to pick a piece, Q/E to turn it.\"",
 				() => builtSomething,
 				() => ServiceLocator.Get<IHomeService>()?.Plot.transform.position + new Vector3(4f, 0f, 4f)));
 
@@ -147,8 +147,8 @@ namespace Tutorial
 				() => FindAnyObjectByType<AlchemyStation>()?.transform.position));
 
 			steps.Add(new Step(
-				"Pip the frog at the pond (west) wants 3 Glowcaps. They glow in shady spots",
-				"Sable: \"There's a frog by the pond who keeps hinting they'd like to move in. Glowcaps grow where it's shady.\"",
+				"Pip the frog at the pond (west) wants to move in. Talk to Pip and see what it takes",
+				"Sable: \"There's a frog by the pond who keeps hinting they'd like to move in. Go and hear them out. Companions like to be earned.\"",
 				() => roster.IsResident(database.FindCompanion("pip")),
 				() => FindObjectsByType<CompanionRecruit>(FindObjectsSortMode.None).FirstOrDefault(recruit => recruit.name.StartsWith("Pip"))?.transform.position));
 		}

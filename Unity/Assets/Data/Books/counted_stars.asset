@@ -16,7 +16,7 @@ MonoBehaviour:
   Title: The Owl Who Counted Stars
   Author: Hoot
   Color: {r: 0.45, g: 0.45, b: 0.75, a: 1}
-  Hint: In the Comet Nook past Starfall Ridge, where only a blink will take you
+  Hint: On a step partway up the sky spire
   Pages:
   - 'My great-great-grandmother was an owl named Wren, and she was the most precise
     owl who ever lived.
@@ -126,3 +126,10 @@ MonoBehaviour:
 
     I am on eleven.
     I keep getting distracted. They are very lovely.'
+  - '<i>A note pinned inside the back cover, in very careful handwriting:</i>
+
+
+    Reader.
+    There is a chapter missing, and I should like it back. You will find me on the
+    sky island, in the nest on the stump. It is above the spire, which you are presumably
+    standing on. Hoot.'

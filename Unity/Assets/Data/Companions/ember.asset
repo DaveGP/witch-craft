@@ -19,17 +19,68 @@ MonoBehaviour:
   Prefab: {fileID: 949660837117588396, guid: a0f5c0816080a4e8d8ec5bd55f498a0e, type: 3}
   Nocturnal: 0
   Greeting: '"...You can see me? Most people only see a flicker. I am Ember."'
-  Plea: '"It''s so dark down here. If you brought me a Glimmer Draught, I think I
-    could find my way out."'
+  Plea: '"It''s so dark down here. I think I could find my way out, with a little
+    help."'
   RecruitGift:
     Item: {fileID: 11400000, guid: 847b9d9fb9a224a59acd6e2cdf4182de, type: 2}
     Amount: 1
   MoveInLine: '"It''s so bright! Thank you, witch. I will keep your hearth warm,
     always."'
-  RevealBook: {fileID: 0}
-  Whereabouts: 
-  Quests: []
-  Expectant: 
+  RevealBook: {fileID: 11400000, guid: 35eb0d2788b23472dabc5f4b592dcfc1, type: 2}
+  Whereabouts: deep in the crystal cave, past the hills to the south east
+  Quests:
+  - Objective: Conjure a Crystal Lamp of your own at home
+    Ask: '"You read my story. Then you know I''ve lost my lantern, and that I don''t
+      do well in the dark. Before I could ever leave here, I''d need to know there
+      was a light waiting. Make a Crystal Lamp with your own spell. One crystal,
+      one stone. They''re just here, on the walls."'
+    Offer: Tell Ember about the lamp
+    Thanks: '"You left it lit? For me? ...Nobody has ever left a light on for me."'
+    Needs:
+      Item: {fileID: 0}
+      Amount: 1
+    Piece: {fileID: 11400000, guid: 219c417a894a64b9db9eb7e6615ccefe, type: 2}
+    Goal: 
+  - Objective: Brew a Glimmer Draught and bring Ember one (Pip shares the recipe
+      once settled in at home)
+    Ask: '"I need to see the way out, and to see it I need a little glimmer in me.
+      The frog at the pond has the recipe. Pip gives it to friends, once they''ve
+      moved in and had a morning to think about it."'
+    Offer: Give Ember a Glimmer Draught
+    Thanks: '"It''s so bright! Oh. Oh, I can see all the way to the wall."'
+    Needs:
+      Item: {fileID: 11400000, guid: 847b9d9fb9a224a59acd6e2cdf4182de, type: 2}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: 
+  - Objective: Find the hidden way up Ember's Chimney, east of the cave, with a Wisp
+      (inscribe Lux + Vita)
+    Ask: '"My lantern''s up the Chimney, the hollow rock on the far side of this
+      hill. I dropped it running. Partway up the ledges simply stop, unless you bring
+      your own light. Lux and Vita together make a Wisp. Lux is on the sky island
+      and Vita on the pond''s tall column. Call one and the stones will come."'
+    Offer: Tell Ember you found the way
+    Thanks: '"You saw them! They''ve been there all this time, and I never had the
+      light to see them by."'
+    Needs:
+      Item: {fileID: 0}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: ember_hidden_way
+  - Objective: Climb Ember's Chimney to the very top and bring back her lantern
+    Ask: '"Then there''s only the rest of the climb. It''s further than it looks
+      and darker than you''d like. The lantern''s at the very top, where I sat and
+      cried about it for rather a long time. If you fall, the post at the bottom
+      will lift you to the last light you reached."'
+    Offer: Give Ember her lantern
+    Thanks: '"My lantern. It''s gone out, of course. It doesn''t matter. I know how
+      to fix that."'
+    Needs:
+      Item: {fileID: 11400000, guid: 9f1dc5e5512ff4f0c913d1ab367406d6, type: 2}
+      Amount: 1
+    Piece: {fileID: 0}
+    Goal: 
+  Expectant: '"...You came back. People don''t, usually."'
   ChatLines:
   - '"Your hearth is the cosiest fire I''ve ever slept beside."'
   - '"When you''re out late, {name}, I keep the fire bright so you can find your
@@ -45,5 +96,5 @@ MonoBehaviour:
   - Friendship: 6
     Recipe: {fileID: 0}
     Glyph: {fileID: 0}
-    Line: '"I will tell you a secret, friend: light and life together make a little
-      friend of their own. Lux and Vita."'
+    Line: '"I keep your lantern lit now, friend. When you''re out late, look for
+      it. I will always be holding it up."'

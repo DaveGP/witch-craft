@@ -55,6 +55,8 @@ namespace WitchCraftEditor
 
 		public static readonly Vector3 CaveCentre = new(34f, 0f, -46f);
 
+		public static readonly Vector3 ShaftCentre = new(54f, 0f, -41f);
+
 		public static readonly Vector3 SpireCentre = new(50f, 0f, -8f);
 
 		public static readonly Vector3 SkyIsleCentre = new(44f, 34f, 14f);
@@ -570,8 +572,8 @@ namespace WitchCraftEditor
 			// The hidden isle above the southern hills
 			Storybook(books, SecretIsleCentre + new Vector3(-2.8f, 0f, 2.6f), "phoenix_claw", 210f);
 
-			// The Comet Nook, which only a blink reaches
-			Storybook(books, CometNookCentre + new Vector3(-1.6f, 0f, -1.4f), "counted_stars", 160f);
+			// High on the spire's stair, the way to Hoot
+			Storybook(books, SpireCentre + new Vector3(6.06f, 7.5f, -3.5f), "counted_stars", 300f);
 
 			// The hollow behind the southernmost hill
 			var hill = hills[4];
@@ -746,13 +748,15 @@ namespace WitchCraftEditor
 			{
 				("floor_timber", new Vector3(-1, 0, -1), 0), ("floor_timber", new Vector3(1, 0, -1), 0),
 				("floor_timber", new Vector3(-1, 0, 1), 0), ("floor_timber", new Vector3(1, 0, 1), 0),
-				("wall_timber", new Vector3(-1, 0, 2), 0), ("wall_window", new Vector3(1, 0, 2), 0),
-				("wall_door", new Vector3(-1, 0, -2), 0), ("wall_window", new Vector3(1, 0, -2), 0),
+				("floor_timber", new Vector3(3, 0, -1), 0), ("floor_timber", new Vector3(3, 0, 1), 0),
+				("wall_timber", new Vector3(-1, 0, 2), 0), ("wall_window", new Vector3(1, 0, 2), 0), ("wall_timber", new Vector3(3, 0, 2), 0),
+				("wall_door", new Vector3(-1, 0, -2), 0), ("wall_window", new Vector3(1, 0, -2), 0), ("wall_timber", new Vector3(3, 0, -2), 0),
 				("wall_timber", new Vector3(-2, 0, -1), 90), ("wall_window", new Vector3(-2, 0, 1), 90),
-				("wall_timber", new Vector3(2, 0, -1), 90), ("wall_timber", new Vector3(2, 0, 1), 90),
-				("roof_thatch", new Vector3(-1, 2.5f, -1), 0), ("roof_thatch", new Vector3(1, 2.5f, -1), 0),
-				("roof_thatch", new Vector3(-1, 2.5f, 1), 180), ("roof_thatch", new Vector3(1, 2.5f, 1), 180),
-				("bed", new Vector3(-1.2f, 0.2f, 1f), 90), ("table", new Vector3(1f, 0.2f, 1.1f), 0),
+				("wall_timber", new Vector3(4, 0, -1), 90), ("wall_timber", new Vector3(4, 0, 1), 90),
+				("roof_thatch", new Vector3(-1, 2.5f, -1), 0), ("roof_thatch", new Vector3(1, 2.5f, -1), 0), ("roof_thatch", new Vector3(3, 2.5f, -1), 0),
+				("roof_thatch", new Vector3(-1, 2.5f, 1), 180), ("roof_thatch", new Vector3(1, 2.5f, 1), 180), ("roof_thatch", new Vector3(3, 2.5f, 1), 180),
+				// The east bay is the bedroom: the bed's head against the end wall
+				("bed", HomeService.BedOffset, HomeService.BedYaw), ("table", new Vector3(1f, 0.2f, 1.1f), 0),
 				("chair", new Vector3(1f, 0.2f, 0.35f), 180), ("rug", new Vector3(0f, 0.2f, -0.2f), 0),
 				("cat_bed", new Vector3(1.3f, 0.2f, -1.3f), 0), ("lamp", new Vector3(-1.5f, 0.2f, -1.5f), 0),
 				("planter", new Vector3(-1f, 0f, 3.2f), 0), ("planter", new Vector3(1f, 0f, 3.2f), 0),
@@ -1455,6 +1459,134 @@ namespace WitchCraftEditor
 			Shrine(cave, c + new Vector3(6.5f, 0, 0), "nihil", -90f);
 
 			Recruit(cave, c + new Vector3(4.5f, 0, 2.2f), "ember", -120f);
+
+			BuildEmbersChimney(cave);
+		}
+
+		// Stones spiralling up around a centre, each with a hop of the same size to the next
+		private static Vector3 SpiralStone(float startAngle, float angleStep, float ringRadius, float startHeight, float rise, int index)
+		{
+			var angle = (startAngle + index * angleStep) * Mathf.Deg2Rad;
+
+			return new Vector3(Mathf.Cos(angle) * ringRadius, startHeight + index * rise, Mathf.Sin(angle) * ringRadius);
+		}
+
+		// A lift back up after a fall, or out to the start, and the course it belongs to
+		private static void TrialWith(GameObject host, Vector3 liftAt, float radius, List<Transform> checkpoints, string fallMessage, string prompt, bool post = true)
+		{
+			var course = host.AddComponent<TrialCourse>();
+			SetValue(course, "radius", radius);
+			SetString(course, "fallMessage", fallMessage);
+			SetString(course, "lastCheckpointHint", "");
+
+			var lift = Node("WindLift", host.transform.parent, liftAt);
+			lift.layer = Interactable;
+			Trigger(lift, 1.6f, new Vector3(0f, 0.8f, 0f));
+
+			if (post)
+				Prim(PrimitiveType.Cylinder, "Post", lift.transform, new Vector3(0f, 0.9f, 0f), new Vector3(0.1f, 0.9f, 0.1f), DarkWood, false);
+
+			Prim(PrimitiveType.Sphere, "Glow", lift.transform, new Vector3(0f, 1.95f, 0f), Vector3.one * 0.32f, Lit("CheckpointGlow", new Color(1f, 0.85f, 0.5f), 0.3f, new Color(1f, 0.75f, 0.35f) * 2f), false);
+			PointLight(lift.transform, new Vector3(0f, 1.95f, 0f), new Color(1f, 0.85f, 0.5f), 6f, 1.8f);
+
+			var trialLift = lift.AddComponent<TrialLift>();
+			Set(trialLift, "course", course);
+			SetString(trialLift, "prompt", prompt);
+
+			var serialized = new SerializedObject(course);
+			var list = serialized.FindProperty("checkpoints");
+			list.arraySize = checkpoints.Count;
+
+			for (var i = 0; i < checkpoints.Count; i++)
+				list.GetArrayElementAtIndex(i).objectReferenceValue = checkpoints[i];
+
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+		}
+
+		// Ember's Chimney: a hollow of rock open to the sky, east of the cave. Ledges spiral up the inside, and a flight
+		// of them in the middle only appears by magical light. Her lantern is at the very top.
+		private static void BuildEmbersChimney(Transform parent)
+		{
+			var ember = database.FindCompanion("ember");
+
+			var ground = OnGround(ShaftCentre.x, ShaftCentre.z);
+			var root = Node("EmbersChimney", parent, ground);
+			root.layer = Ground;
+			var shaft = root.transform;
+
+			// The doorway faces north, over open meadow, as the cave's own hill backs onto the other side
+			var wall = MeshObject("Wall", shaft, WitchCraftBuildKit.ShaftWall(7.4f, 1.6f, 20f, 46f), Vector3.zero, Vector3.one, RockDark, false, new Vector3(0f, 90f, 0f));
+			wall.layer = Ground;
+			wall.AddComponent<MeshCollider>().sharedMesh = wall.GetComponent<MeshFilter>().sharedMesh;
+
+			var floor = Prim(PrimitiveType.Cylinder, "Floor", shaft, Vector3.up * 0.03f, new Vector3(16f, 0.05f, 16f), Lit("CaveFloor", new Color(0.36f, 0.33f, 0.4f)));
+			floor.layer = Ground;
+
+			const int count = 14;
+			const int hiddenFrom = 3;
+			const int hiddenTo = 5;
+			const int firstLantern = 6;
+			const int secondLantern = 10;
+
+			Vector3 Ledge(int i) => SpiralStone(90f + 42f, 40f, 5f, 1.2f, 1.2f, i);
+
+			var checkpoints = new List<Transform>();
+
+			for (var i = 0; i < count; i++)
+			{
+				if (i is >= hiddenFrom and <= hiddenTo)
+				{
+					var stone = Platform(shaft, $"ChimneyStone{i}", Vector3.zero, new Vector3(2.6f, 0.4f, 2.6f), HiddenStone);
+					stone.transform.localPosition = Ledge(i) + Vector3.down * 0.2f;
+					stone.AddComponent<HiddenPath>();
+					continue;
+				}
+
+				var ledge = MiniIsle(shaft, $"ChimneyLedge{i}", Vector3.zero, 1.4f, RockDark, i, Lit("CaveFloor", new Color(0.36f, 0.33f, 0.4f)));
+				ledge.transform.localPosition = Ledge(i);
+
+				if (i is firstLantern or secondLantern)
+				{
+					checkpoints.Add(ledge.transform);
+					Lantern(ledge.transform);
+				}
+
+				if (i == firstLantern)
+				{
+					var reach = ledge.AddComponent<QuestReachGoal>();
+					SetString(reach, "goal", ContentBuilder.EmberHiddenWayGoal);
+					SetValue(reach, "radius", 1.8f);
+					SetString(reach, "reachedMessage", "The hidden way holds. Ember will want to hear about this.");
+				}
+
+				// Crystals give the dark a little to see by
+				if (i % 2 == 0)
+				{
+					Prim(PrimitiveType.Cube, "Crystal", ledge.transform, new Vector3(-0.7f, 0.25f, 0.5f), new Vector3(0.2f, 0.7f, 0.2f), Crystal, false, new Vector3(10f, 30f, 15f));
+					PointLight(ledge.transform, new Vector3(-0.7f, 0.5f, 0.5f), new Color(0.5f, 0.85f, 1f), 5f, 1.2f);
+				}
+			}
+
+			// The top, where she dropped it
+			var summit = MiniIsle(shaft, "ChimneyTop", Vector3.zero, 2.4f, RockDark, count, Lit("CaveFloor", new Color(0.36f, 0.33f, 0.4f)));
+			var summitAt = SpiralStone(90f + 42f, 40f, 4.4f, 1.2f, 1.2f, count);
+			summit.transform.localPosition = summitAt;
+
+			QuestItem(summit.transform, "EmbersLantern", new Vector3(0.3f, 0f, 0.3f), ember, 3, visual =>
+			{
+				var brass = Lit("LanternBrass", ContentBuilder.Item("embers_lantern").Color, 0.7f);
+				Prim(PrimitiveType.Cylinder, "Base", visual, new Vector3(0, 0.05f, 0), new Vector3(0.36f, 0.05f, 0.36f), brass, false);
+				Prim(PrimitiveType.Cylinder, "Glass", visual, new Vector3(0, 0.32f, 0), new Vector3(0.26f, 0.22f, 0.26f), Lit("LanternGlass", new Color(1f, 0.85f, 0.55f), 0.8f, new Color(1f, 0.6f, 0.2f) * 1.5f), false);
+				Prim(PrimitiveType.Cylinder, "Cap", visual, new Vector3(0, 0.58f, 0), new Vector3(0.36f, 0.04f, 0.36f), brass, false);
+				PointLight(visual, new Vector3(0, 0.6f, 0), new Color(1f, 0.6f, 0.25f), 7f, 2f);
+			});
+
+			var noFly = root.AddComponent<NoFlyZone>();
+			SetValue(noFly, "radius", 9.5f);
+			SetString(noFly, "message", "The Chimney's walls are too close to fly in. You'll have to climb.");
+
+			TrialWith(root, ground + new Vector3(3.2f, 0.05f, 4.6f), 10f, checkpoints,
+				"Ouch. The light by the doorway can lift you back to the last one you reached.", "Ride the warm air up to the last light");
 		}
 
 		private static void BuildSpire()
@@ -1542,7 +1674,10 @@ namespace WitchCraftEditor
 
 			Recruit(isle, SkyIsleCentre + new Vector3(-3f, 1.42f, 1f), "hoot", 160f);
 
-			Tree(isle, SkyIsleCentre + new Vector3(-1f, 0, -4.5f), 0.9f, 2);
+			Tree(isle, SkyIsleCentre + new Vector3(4.6f, 0, -4.6f), 0.9f, 2);
+
+			BuildThundercloud(isle);
+			BuildOwlsStair(isle);
 
 			for (var i = 0; i < 4; i++)
 				Gatherable(isle, "FeatherDown", SkyIsleCentre + new Vector3(Range(-4f, 4f), 0.4f, Range(-4f, 4f)), "feather_down", 1, 120f, Feather, true);
@@ -1551,6 +1686,104 @@ namespace WitchCraftEditor
 
 			for (var i = 0; i < 3; i++)
 				Gatherable(isle, "Moonpetal", SkyIsleCentre + new Vector3(Range(-4f, 4f), 0f, Range(-4f, 4f)), "moonpetal", 1, 150f, visual => Flowers(visual, moonpetal, 4, 0.3f), false, "Gather", true);
+		}
+
+		// A sulking cloud over Hoot's nest. Levitate can't get a grip on it: only a Gust moves it
+		private static void BuildThundercloud(Transform parent)
+		{
+			var cloud = Node("Thundercloud", parent, SkyIsleCentre + new Vector3(-3f, 4.2f, 1f));
+
+			// Nothing can stand on it or bump it, and the camera ignores it: it's only there to be blown
+			cloud.layer = 2;
+
+			// Soft and puffy, dark underneath, so it can't be taken for a rock
+			var dark = Lit("Thundercloud", new Color(0.46f, 0.48f, 0.58f), 0.2f);
+			var pale = Lit("ThundercloudTop", new Color(0.72f, 0.74f, 0.82f), 0.2f);
+
+			foreach (var (offset, size) in new[] { (new Vector3(0f, 0f, 0f), new Vector3(2.5f, 1.1f, 2f)), (new Vector3(1.1f, -0.05f, 0.2f), new Vector3(1.5f, 0.85f, 1.3f)), (new Vector3(-1.15f, -0.05f, -0.2f), new Vector3(1.6f, 0.85f, 1.3f)) })
+				Prim(PrimitiveType.Sphere, "Belly", cloud.transform, offset, size, dark, false);
+
+			foreach (var (offset, size) in new[] { (new Vector3(0.25f, 0.45f, 0.1f), new Vector3(1.6f, 1f, 1.4f)), (new Vector3(-0.6f, 0.3f, -0.2f), new Vector3(1.1f, 0.75f, 1f)), (new Vector3(0.95f, 0.25f, 0.1f), new Vector3(0.9f, 0.6f, 0.9f)) })
+				Prim(PrimitiveType.Sphere, "Puff", cloud.transform, offset, size, pale, false);
+
+			var area = cloud.AddComponent<SphereCollider>();
+			area.radius = 1.6f;
+			area.isTrigger = true;
+
+			var body = cloud.AddComponent<Rigidbody>();
+			body.useGravity = false;
+			body.mass = 5f;
+			body.linearDamping = 1.2f;
+			body.constraints = RigidbodyConstraints.FreezeRotation | RigidbodyConstraints.FreezePositionY;
+
+			PointLight(cloud.transform, Vector3.down * 0.5f, new Color(0.7f, 0.75f, 1f), 4f, 0.8f);
+
+			var goal = cloud.AddComponent<GustGoal>();
+			SetString(goal, "goal", ContentBuilder.HootThundercloudGoal);
+			SetString(goal, "clearedMessage", "The thundercloud rolls off the edge of the isle, grumbling. Hoot will be pleased.");
+		}
+
+		// The Owl's Stair: stones spiralling up over the sky island, so a fall lands back on it, with one stone gliding
+		// between two of the steps. Too windy for a broom, from just above the isle's surface up.
+		private static void BuildOwlsStair(Transform parent)
+		{
+			var hoot = database.FindCompanion("hoot");
+
+			var root = Node("OwlsStair", parent, SkyIsleCentre);
+			root.layer = Ground;
+
+			const int count = 10;
+			const int glide = 5;
+
+			Vector3 Stair(int i) => SpiralStone(40f, 40f, 5.8f, 1.6f, 1.25f, i);
+
+			var checkpoints = new List<Transform>();
+
+			for (var i = 0; i < count; i++)
+			{
+				// The gliding stone travels between this step and the next, in place of both
+				if (i == glide + 1)
+					continue;
+
+				if (i == glide)
+				{
+					var glider = MiniIsle(root.transform, "StairGlider", Vector3.zero, 1.5f, Lit("MovingStone", new Color(0.8f, 0.7f, 0.9f), 0.3f, new Color(0.5f, 0.3f, 0.8f) * 0.4f), i, GliderGrass);
+					glider.transform.localPosition = Stair(i);
+					glider.AddComponent<Rigidbody>();
+
+					var moving = glider.AddComponent<MovingPlatform>();
+					SetVector(moving, "offset", Stair(i + 1) - Stair(i));
+					SetValue(moving, "period", 6f);
+					continue;
+				}
+
+				var stone = MiniIsle(root.transform, $"StairStone{i}", Vector3.zero, i == count - 1 ? 2f : 1.5f, Rock, i);
+				stone.transform.localPosition = Stair(i);
+
+				if (i is 3 or glide + 2)
+				{
+					checkpoints.Add(stone.transform);
+					Lantern(stone.transform);
+				}
+
+				if (i == count - 1)
+				{
+					QuestItem(stone.transform, "StarLens", new Vector3(0.2f, 0f, 0.2f), hoot, 4, visual =>
+					{
+						Prim(PrimitiveType.Cylinder, "Rim", visual, new Vector3(0, 0.3f, 0), new Vector3(0.55f, 0.04f, 0.55f), Lit("LensBrass", new Color(0.8f, 0.68f, 0.35f), 0.8f), false, new Vector3(70f, 0f, 0f));
+						Prim(PrimitiveType.Cylinder, "Glass", visual, new Vector3(0, 0.3f, -0.01f), new Vector3(0.46f, 0.045f, 0.46f), Lit("LensGlass", ContentBuilder.Item("star_lens").Color, 0.95f, new Color(0.6f, 0.7f, 1f)), false, new Vector3(70f, 0f, 0f));
+						PointLight(visual, new Vector3(0, 0.6f, 0), new Color(0.75f, 0.85f, 1f), 4f, 1.5f);
+					});
+				}
+			}
+
+			var noFly = root.AddComponent<NoFlyZone>();
+			SetValue(noFly, "radius", 8f);
+			SetValue(noFly, "floor", SkyIsleCentre.y + 1.6f);
+			SetString(noFly, "message", "The wind over the isle snatches at your broom. You'll have to climb.");
+
+			TrialWith(root, SkyIsleCentre + new Vector3(-5.2f, 0f, -2f), 14f, checkpoints,
+				"Oof. Hoot is trying not to laugh. The light by the edge can lift you back to the last lantern.", "Ride the wind up to the last lantern");
 		}
 
 		private static void BuildSecretIsle()
@@ -1640,7 +1873,7 @@ namespace WitchCraftEditor
 			{
 				var position = OnGround(Range(-75f, 75f), Range(-75f, 75f));
 
-				if (new Vector2(position.x, position.z).magnitude > 78f || Vector3.Distance(position, HomeCentre) < 9f || Vector3.Distance(position, PondCentre) < 14f)
+				if (new Vector2(position.x, position.z).magnitude > 78f || Vector3.Distance(position, HomeCentre) < 9f || Vector3.Distance(position, PondCentre) < 14f || Vector3.Distance(position, ShaftCentre) < 16f)
 					continue;
 
 				var flowers = Node("Wildflowers", scatter, position);
@@ -1770,6 +2003,7 @@ namespace WitchCraftEditor
 				&& Vector3.Distance(Flat(point), Flat(PondCentre)) > 13.6f + margin
 				&& Vector3.Distance(Flat(point), Flat(SpireCentre)) > 9.5f + margin
 				&& Vector3.Distance(Flat(point), Flat(OakCentre)) > 9f + margin
+				&& Vector3.Distance(Flat(point), Flat(ShaftCentre)) > 16f + margin
 				&& !(Mathf.Abs(point.x - CaveCentre.x - 2f) < 11.5f + margin && Mathf.Abs(point.z - CaveCentre.z) < 9f + margin)
 				&& Vector3.Distance(Flat(point), Vector3.zero) < 82f - margin;
 		}
@@ -1967,6 +2201,16 @@ namespace WitchCraftEditor
 				Prim(PrimitiveType.Cylinder, "Moss", crossing, stack + Vector3.up * 0.02f, new Vector3(3.6f, 0.02f, 3.6f), Lit("PlatformMoss", new Color(0.5f, 0.72f, 0.42f)), false);
 			}
 
+			QuestItem(crossing, "StarChartPage", stacks[2] + new Vector3(0.5f, 0f, 0.5f), database.FindCompanion("hoot"), 0, visual =>
+			{
+				Prim(PrimitiveType.Cube, "Page", visual, new Vector3(0, 0.05f, 0), new Vector3(0.5f, 0.015f, 0.65f), Lit("Parchment", new Color(0.97f, 0.9f, 0.72f), 0.1f), false, new Vector3(4f, 25f, -3f));
+
+				foreach (var (x, z) in new[] { (-0.12f, 0.15f), (0.1f, 0.05f), (0.02f, -0.18f), (-0.15f, -0.08f) })
+					Prim(PrimitiveType.Sphere, "Star", visual, new Vector3(x, 0.07f, z), Vector3.one * 0.05f, StarGlow, false);
+
+				PointLight(visual, new Vector3(0, 0.5f, 0), new Color(0.8f, 0.85f, 1f), 3f, 1f);
+			});
+
 			Signpost(crossing, OnGround(1f, 83f), "Tidewater Isle\n<size=34>across the\nsea stacks</size>", 0f);
 		}
 
@@ -1992,6 +2236,7 @@ namespace WitchCraftEditor
 			Place("The Pond", PondCentre, 19f, -5f, 14f);
 			Place("The Southern Hills", HillsCentre + new Vector3(-6f, 0f, -4f), 30f, -5f, 16f);
 			Place("Crystal Cave", CaveCentre, 13f, -5f, 12f);
+			Place("Ember's Chimney", ShaftCentre, 9f, -5f, 30f);
 			Place("Sky Spire", SpireCentre, 11f, -5f, SpireTop + 6f);
 			Place("Sky Island", SkyIsleCentre, 14f, -10f, 25f);
 			Place("The Hidden Isle", SecretIsleCentre, 9f, -6f, 18f);
@@ -2011,14 +2256,14 @@ namespace WitchCraftEditor
 			// Readable from the approach (south) side, in front of the board or the banner that replaces it
 			var label = new GameObject("Text");
 			label.transform.SetParent(post.transform, false);
-			label.transform.localPosition = new Vector3(0, 1.6f, -0.07f);
+			label.transform.localPosition = new Vector3(0, 1.4f, -0.07f);
 			label.transform.localRotation = Quaternion.identity;
 
 			var mesh = label.AddComponent<TextMesh>();
 			mesh.text = text;
 			mesh.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 			mesh.fontSize = 48;
-			mesh.characterSize = 0.035f;
+			mesh.characterSize = 0.04f;
 			mesh.anchor = TextAnchor.MiddleCenter;
 			mesh.alignment = TextAlignment.Center;
 			// Pale gold, to read on the pack's dark banner
@@ -2026,8 +2271,8 @@ namespace WitchCraftEditor
 			mesh.richText = true;
 			label.GetComponent<MeshRenderer>().sharedMaterial = mesh.font.material;
 
-			// Narrow enough for the pack's banner
-			SetValue(label.AddComponent<FitText>(), "maxWidth", 0.8f);
+			// With a margin inside the 1.2 m cloth of the signpost's banner
+			SetValue(label.AddComponent<FitText>(), "maxWidth", 1f);
 
 			// The sign keeps its words over any art
 			ArtSlot(post, "prop:signpost", "Signpost", label.transform);
@@ -2084,6 +2329,9 @@ namespace WitchCraftEditor
 			BuildReef(isle);
 
 			BuildGeyser(isle, t + new Vector3(-4f, 0f, 14f));
+
+			BuildLighthouseRock(isle);
+			BuildTideStones(isle);
 		}
 
 		private static void Palm(Transform parent, Vector3 position)
@@ -2129,12 +2377,107 @@ namespace WitchCraftEditor
 			foreach (var rock in rocks)
 				Pillar(reef, t + rock, 1.1f, Rock);
 
+			QuestItem(reef, "TillysShell", t + rocks[1], database.FindCompanion("tilly"), 0, visual =>
+			{
+				Prim(PrimitiveType.Sphere, "Shell", visual, new Vector3(0, 0.1f, 0), new Vector3(0.38f, 0.18f, 0.44f), Lit("KeepsakeShell", ContentBuilder.Item("tillys_shell").Color, 0.8f), false, new Vector3(0f, 30f, 0f));
+				PointLight(visual, new Vector3(0, 0.5f, 0), new Color(1f, 0.8f, 0.75f), 3f, 1f);
+			});
+
 			var islet = t + new Vector3(51.5f, 2.8f, 2f);
 
 			Pillar(reef, islet, 3.2f, Rock);
 			Prim(PrimitiveType.Cylinder, "Sand", reef, islet + Vector3.up * 0.02f, new Vector3(5.6f, 0.02f, 5.6f), Sand, false);
 
 			Shrine(reef, islet, "aqua", -90f);
+		}
+
+		// The old lighthouse rock: too steep to climb and too windy to fly to, so Bubble is the way up, as it was for
+		// Pearl. Landing on top relights the lamp, for good.
+		private static void BuildLighthouseRock(Transform parent)
+		{
+			var top = OnGround(TidewaterCentre.x - 24f, TidewaterCentre.z + 16f) + Vector3.up * 9f;
+
+			var rock = Pillar(parent, top, 2.2f, RockDark);
+			rock.name = "LighthouseRock";
+
+			var lamp = Node("LighthouseLamp", parent, top);
+			lamp.layer = Ground;
+
+			// Big enough to read from the beach, far below
+			Prim(PrimitiveType.Cylinder, "Base", lamp.transform, new Vector3(0f, 0.25f, 0f), new Vector3(1.8f, 0.25f, 1.8f), Rock);
+			Prim(PrimitiveType.Cylinder, "Post", lamp.transform, new Vector3(0f, 0.8f, 0f), new Vector3(0.28f, 0.3f, 0.28f), DarkWood);
+			Prim(PrimitiveType.Sphere, "Glass", lamp.transform, new Vector3(0f, 1.6f, 0f), Vector3.one * 1.2f, Lit("LampCold", new Color(0.55f, 0.6f, 0.65f), 0.7f), false);
+
+			var lit = Node("Lit", lamp.transform);
+			Prim(PrimitiveType.Sphere, "Flame", lit.transform, new Vector3(0f, 1.6f, 0f), Vector3.one * 1.28f, Lit("LampLit", new Color(1f, 0.8f, 0.4f), 0.3f, new Color(1f, 0.62f, 0.2f) * 1.1f), false);
+			PointLight(lit.transform, new Vector3(0f, 1.7f, 0f), new Color(1f, 0.8f, 0.45f), 25f, 3f);
+
+			var reach = lamp.AddComponent<QuestReachGoal>();
+			SetString(reach, "goal", ContentBuilder.TillyLampGoal);
+			SetValue(reach, "radius", 2.4f);
+			Set(reach, "lit", lit);
+			SetString(reach, "reachedMessage", "Pearl's lamp catches and burns gold. Somewhere down the beach, a very old turtle is watching.");
+
+			var noFly = lamp.AddComponent<NoFlyZone>();
+			SetValue(noFly, "radius", 6f);
+			SetString(noFly, "message", "The wind round the old lighthouse rock snatches at your broom. Pearl went up by bubble.");
+		}
+
+		// Stepping stones off the west beach that rise and sink in turn, out to the rock with Pearl's bell. A slip means
+		// the sea, and a little magic carries her back; a light on the rock takes her back to the shore when she's done.
+		private static void BuildTideStones(Transform parent)
+		{
+			var t = TidewaterCentre;
+
+			var root = Node("TideStones", parent, t + new Vector3(-50f, 0f, 0f));
+			root.layer = Ground;
+
+			var shore = Pillar(parent, t + new Vector3(-36.8f, 0.05f, 0f), 2.4f, Rock);
+			shore.name = "ShoreRock";
+			Prim(PrimitiveType.Cylinder, "Sand", parent, t + new Vector3(-36.8f, 0.07f, 0f), new Vector3(4.6f, 0.02f, 4.6f), Sand, false);
+
+			const int stones = 7;
+
+			for (var i = 0; i < stones; i++)
+			{
+				var stone = Node($"TideStone{i}", parent, t + new Vector3(-41.8f - i * 3.7f, 0.55f, i % 2 == 0 ? 0.7f : -0.7f));
+				stone.layer = Ground;
+
+				var top = Prim(PrimitiveType.Cylinder, "Top", stone.transform, Vector3.down * 0.15f, new Vector3(2.8f, 0.15f, 2.8f), Lit("WetRock", new Color(0.32f, 0.42f, 0.42f), 0.5f));
+				top.layer = Ground;
+				Prim(PrimitiveType.Cylinder, "Weed", stone.transform, Vector3.up * 0.005f, new Vector3(1.9f, 0.01f, 1.9f), Kelp, false);
+
+				stone.AddComponent<Rigidbody>();
+
+				var moving = stone.AddComponent<MovingPlatform>();
+				SetVector(moving, "offset", new Vector3(0f, -1.8f, 0f));
+				SetValue(moving, "period", 8f);
+				// Each stone goes down a little after the last, so the sinking follows her out to sea
+				SetValue(moving, "phase", i * -0.13f);
+
+				stone.AddComponent<TideStone>();
+			}
+
+			var islet = t + new Vector3(-41.8f - stones * 3.7f - 1.8f, 1f, 0f);
+
+			Pillar(parent, islet, 3f, Rock);
+			Prim(PrimitiveType.Cylinder, "Sand", parent, islet + Vector3.up * 0.02f, new Vector3(5.2f, 0.02f, 5.2f), Sand, false);
+
+			QuestItem(parent, "TideBell", islet + new Vector3(-0.8f, 0f, 0.6f), database.FindCompanion("tilly"), 4, visual =>
+			{
+				Prim(PrimitiveType.Cylinder, "Post", visual, new Vector3(0, 0.4f, 0), new Vector3(0.06f, 0.4f, 0.06f), DarkWood, false);
+				Prim(PrimitiveType.Sphere, "Bell", visual, new Vector3(0, 0.72f, 0), new Vector3(0.3f, 0.34f, 0.3f), Lit("Bell", ContentBuilder.Item("tide_bell").Color, 0.8f), false);
+				PointLight(visual, new Vector3(0, 0.9f, 0), new Color(1f, 0.9f, 0.6f), 4f, 1.5f);
+			});
+
+			var noFly = root.AddComponent<NoFlyZone>();
+			SetValue(noFly, "radius", 18f);
+			SetString(noFly, "message", "The sea-wind off the reef snatches at your broom. You'll have to hop.");
+
+			var checkpoint = Node("ShoreMark", parent, t + new Vector3(-36.8f, 0.05f, 0f));
+
+			TrialWith(root, islet + new Vector3(1.4f, 0f, -1.2f), 18f, new List<Transform> { checkpoint.transform },
+				"", "Ride the spray back to the shore");
 		}
 
 		// A sea-spray geyser whose updraft carries a broom up to Starfall Ridge
@@ -2176,6 +2519,17 @@ namespace WitchCraftEditor
 			foreach (var offset in new[] { new Vector3(-2.5f, 0, 2f), new Vector3(2.5f, 0, 2.5f) })
 				Stardust(ridge, AstraIsleCentre + offset);
 
+			// Nova's recipe, near the isle's edge
+			Scroll(ridge, StarfallCentre + new Vector3(-5f, 0f, -3f), "starlight");
+
+			var nook = Node("CometNookGoal", ridge, CometNookCentre);
+			var cometReach = nook.AddComponent<QuestReachGoal>();
+			SetString(cometReach, "goal", ContentBuilder.NovaCometGoal);
+			SetValue(cometReach, "radius", 3.4f);
+			SetString(cometReach, "reachedMessage", "You step across the sky and land in the Comet Nook. Far above, someone cheers.");
+
+			BuildConstellation(ridge);
+
 			// The Comet Nook: only Blink crosses the gap
 			Clam(ridge, CometNookCentre + new Vector3(-1f, 0, 0.5f));
 			Clam(ridge, CometNookCentre + new Vector3(1.2f, 0, -0.8f));
@@ -2190,6 +2544,43 @@ namespace WitchCraftEditor
 				Prim(PrimitiveType.Sphere, "Star", sparkle.transform, Vector3.zero, Vector3.one * 0.15f, StarGlow, false);
 				sparkle.AddComponent<Bobbing>();
 			}
+		}
+
+		// The stars over the ridge, low enough to stand on after dark, spiralling up over the isle to a fallen star
+		private static void BuildConstellation(Transform parent)
+		{
+			var root = Node("Constellation", parent, StarfallCentre);
+			root.layer = Ground;
+
+			const int count = 9;
+
+			for (var i = 0; i < count; i++)
+			{
+				var star = Node($"StarStep{i}", root.transform);
+				star.layer = Ground;
+				star.transform.localPosition = SpiralStone(120f, 40f, 5.8f, 2.1f, 1.25f, i);
+
+				var top = Prim(PrimitiveType.Cylinder, "Top", star.transform, Vector3.down * 0.1f, new Vector3(2.8f, 0.1f, 2.8f), Lit("StarStep", new Color(1f, 0.93f, 0.7f), 0.6f, new Color(1f, 0.85f, 0.5f) * 0.8f));
+				top.layer = Ground;
+				PointLight(star.transform, Vector3.up * 0.4f, new Color(1f, 0.9f, 0.6f), 4f, 1.2f);
+
+				star.AddComponent<NightPath>();
+
+				if (i == count - 1)
+				{
+					QuestItem(star.transform, "FallenStar", new Vector3(0.1f, 0f, 0.1f), database.FindCompanion("nova"), 4, visual =>
+					{
+						Prim(PrimitiveType.Sphere, "Star", visual, new Vector3(0, 0.3f, 0), Vector3.one * 0.32f, StarGlow, false);
+						PointLight(visual, new Vector3(0, 0.5f, 0), new Color(1f, 0.9f, 0.6f), 5f, 2f);
+						visual.gameObject.AddComponent<Bobbing>();
+					});
+				}
+			}
+
+			var noFly = root.AddComponent<NoFlyZone>();
+			SetValue(noFly, "radius", 8f);
+			SetValue(noFly, "floor", StarfallCentre.y + 1.6f);
+			SetString(noFly, "message", "The starlight over the ridge won't bear a broom. You'll have to climb.");
 		}
 
 		private static void Stardust(Transform parent, Vector3 position)

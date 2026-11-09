@@ -80,3 +80,19 @@ Witch Craft is single player, so Crewfall's `CharacterNetworkController` becomes
 ## Falls don't move the witch
 
 06/11/2026 - The Old Oak first lifted the witch back to her last checkpoint whenever she landed on the ground near it. That trapped her: anyone who reached a checkpoint without a Leaping Tonic could never leave to brew one, and the broom is banned there. Now a fall leaves her where she lands, and a lantern at the foot of the tree offers the lift. Things that move also can't wear the world-space materials used on still ground, because the texture stays put while the mesh slides beneath it, so moving platforms have their own moss on their own UVs (the `surface:grass-moving` slot).
+
+## A full-sized bed, so a bigger hut
+
+06/11/2026 - The pack's bed is a wide double, and fitting it to a narrow 1.05 m placeholder left it 1.18 m long, shorter than the 1.36 m witch. The placeholder is now the art's shape, so the bed comes out 1.8 m long and 1.6 m wide. That crowded the two-bay hut, so the hut gained a third bay to the east rather than growing around its centre: floors and roofs snap to odd-numbered cell centres, so a two-way stretch would have left the hut off the grid players build on, and extending one way keeps the door and the bookcase where they were. Existing saves get the bay once too, unless something has been built there.
+
+## Companion chains: a Gust cloud, not a Gust gap
+
+06/11/2026 - Hoot's chain first had a wide gap to cross with an air Gust. Air movement pulls speed back to a run within about 0.3 s, so a Gust adds only about a metre, while a double jump already covers over 6 m: no gap tells the two apart without being fiddly. Gust instead blows a thundercloud off his nest, and the stair has a gliding stone. Hoot's book moved from the Comet Nook (Blink only) to a spire step, since he now needs it to be found early. Pip keeps no book, because the tutorial sends you to Pip.
+
+## Deploys keep two builds
+
+06/11/2026 - The deploy kept every old build's files so cached pages kept working. That grew the site to 553 MB and Pages started timing out while syncing. It now keeps only the new build and the one it replaces, which is all a cached page can need.
+
+## Q and E turn the view; R interacts
+
+09/11/2026 - The view and held pieces now turn on Q and E, which sit either side of W, instead of Q and R. E was Interact, and sharing it would have swung the view on every press, so Interact took the freed R. The gamepad is unchanged.

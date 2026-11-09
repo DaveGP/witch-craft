@@ -271,6 +271,77 @@ namespace WitchCraftEditor
 
 		public static Mesh CaveShell() => ReplaceMesh("CaveShell", BuildCaveShell(new System.Random(5)));
 
+		public static Mesh ShaftWall(float radius, float thickness, float height, float gapDegrees) => ReplaceMesh("ShaftWall", BuildShaftWall(new System.Random(11), radius, thickness, height, gapDegrees));
+
+		// A jagged ring of rock, open to the sky, with a doorway gap on its -x side
+		private static Mesh BuildShaftWall(System.Random random, float radius, float thickness, float height, float gapDegrees)
+		{
+			const int segments = 30;
+			const int rows = 9;
+
+			float Wobble(float amount) => ((float)random.NextDouble() - 0.5f) * amount;
+
+			var from = (180f + gapDegrees * 0.5f) * Mathf.Deg2Rad;
+			var sweep = (360f - gapDegrees) * Mathf.Deg2Rad;
+
+			var inner = new Vector3[segments + 1, rows + 1];
+			var outer = new Vector3[segments + 1, rows + 1];
+
+			for (var i = 0; i <= segments; i++)
+			{
+				var angle = from + sweep * i / segments;
+				var direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+
+				// The top of the wall is broken and uneven
+				var top = height + Wobble(5f);
+
+				for (var j = 0; j <= rows; j++)
+				{
+					var y = top * j / rows;
+
+					inner[i, j] = direction * (radius + Wobble(0.5f)) + Vector3.up * y;
+					outer[i, j] = direction * (radius + thickness + Wobble(0.7f) + (1f - (float)j / rows) * (1f - (float)j / rows) * 5f) + Vector3.up * y;
+				}
+			}
+
+			var vertices = new List<Vector3>();
+			var triangles = new List<int>();
+
+			// Faceted: each quad has its own corners
+			void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+			{
+				var start = vertices.Count;
+				vertices.AddRange(new[] { a, b, c, d });
+				triangles.AddRange(new[] { start, start + 2, start + 1, start, start + 3, start + 2 });
+			}
+
+			for (var i = 0; i < segments; i++)
+			{
+				for (var j = 0; j < rows; j++)
+				{
+					Quad(inner[i, j], inner[i, j + 1], inner[i + 1, j + 1], inner[i + 1, j]);
+					Quad(outer[i, j], outer[i + 1, j], outer[i + 1, j + 1], outer[i, j + 1]);
+				}
+
+				Quad(inner[i, rows], outer[i, rows], outer[i + 1, rows], inner[i + 1, rows]);
+			}
+
+			// The two sides of the doorway
+			for (var j = 0; j < rows; j++)
+			{
+				Quad(inner[0, j], outer[0, j], outer[0, j + 1], inner[0, j + 1]);
+				Quad(inner[segments, j], inner[segments, j + 1], outer[segments, j + 1], outer[segments, j]);
+			}
+
+			var mesh = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+			mesh.SetVertices(vertices);
+			mesh.SetTriangles(triangles, 0);
+			mesh.RecalculateNormals();
+			mesh.RecalculateBounds();
+
+			return mesh;
+		}
+
 		// Saves a generated mesh over the last build's, for shapes that are still being tuned
 		private static Mesh ReplaceMesh(string name, Mesh mesh)
 		{
