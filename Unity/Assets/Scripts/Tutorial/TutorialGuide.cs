@@ -136,7 +136,7 @@ namespace Tutorial
 
 			steps.Add(new Step(
 				"Conjure a floor on your plot: aim inside the golden border and click",
-				"Sable: \"Build something inside the golden border. Scroll to pick a piece, Q/R to turn it.\"",
+				"Sable: \"Build something inside the golden border. Scroll to pick a piece, Q/E to turn it.\"",
 				() => builtSomething,
 				() => ServiceLocator.Get<IHomeService>()?.Plot.transform.position + new Vector3(4f, 0f, 4f)));
 

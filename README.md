@@ -106,12 +106,12 @@ The playtest deletes your local save before it runs.
 | Jump (hold for higher) / climb on broom | Space |
 | Sprint / broom boost | Left Shift      |
 | Descend on broom    | Left Ctrl or C   |
-| Interact            | E                |
+| Interact            | R                |
 | Mount / dismount broom | F             |
 | Ready spell (press again to put away) | 1-4 |
 | Cast                | Left mouse       |
 | Spell alternate (cancel, swap category) | Right mouse |
-| Rotate held or conjured piece | Q / R  |
+| Turn the view, or rotate a held or conjured piece | Q / E  |
 | Build catalogue (with Conjure) | Right mouse |
 | Undo last conjured piece | Z |
 | Copy a built piece (with Conjure) | Middle mouse or V |

@@ -63,7 +63,7 @@ All sound is synthesised at startup (`Audio/SoundSynth`): footsteps, jumps and l
 
 ## Movement
 
-* Camera relative running with walk, run and sprint speeds. Q and R turn the view for playing without a mouse, unless a spell is using them (Conjure, or something held with Levitate).
+* Camera relative running with walk, run and sprint speeds. Q and E turn the view for playing without a mouse, unless a spell is using them (Conjure, or something held with Levitate).
 * Jumps are buffered and forgiving (coyote time). Holding jump goes higher, tapping hops. One air jump.
 * Bounce mushrooms launch you and refresh your air jump. Moving platforms carry you.
 * **Broom** (F): fly level where the camera faces (it holds its height), Space to climb, Ctrl to dive, Shift to boost; tilting the view well up or down also climbs or dives. Flight uses a charge that refills on the ground. The broom skims the land and the sea: climbing slows over the last few metres to a gentle stop at its 7 m hover ceiling (the broom shimmers, and the first time a hint says updrafts can carry you higher); above the ceiling it eases back down, and flying off something high becomes a long glide, so the high places still need platforming. Updrafts lift you past the ceiling and refill the broom.
@@ -97,7 +97,7 @@ Glyphs come from shrines out in the world. In the spellbook (B) you place up to 
 | Spell | Glyphs | Use |
 | ----- | ------ | --- |
 | Conjure | Terra + Forma | Build floors, walls, doorways, windows, fences, roofs, stairs and furniture on the home plot, snapped to a grid |
-| Levitate | Aer + Forma | Pick up furniture and crates, steer them, rotate with Q/R, push and pull with the wheel, set them down |
+| Levitate | Aer + Forma | Pick up furniture and crates, steer them, rotate with Q/E, push and pull with the wheel, set them down |
 | Unmake | Nihil + Forma | Remove something you built and get the materials back (half for the starter hut, which was a gift) |
 | Gust | Aer + Motus | A wind dash: long leap on the ground, one air dash per jump, a burst on the broom |
 | Bloom | Vita + Terra | Grow enchanted soil, such as the herb planters at home |

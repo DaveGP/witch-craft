@@ -92,3 +92,7 @@ Witch Craft is single player, so Crewfall's `CharacterNetworkController` becomes
 ## Deploys keep two builds
 
 06/11/2026 - The deploy kept every old build's files so cached pages kept working. That grew the site to 553 MB and Pages started timing out while syncing. It now keeps only the new build and the one it replaces, which is all a cached page can need.
+
+## Q and E turn the view; R interacts
+
+09/11/2026 - The view and held pieces now turn on Q and E, which sit either side of W, instead of Q and R. E was Interact, and sharing it would have swung the view on every press, so Interact took the freed R. The gamepad is unchanged.

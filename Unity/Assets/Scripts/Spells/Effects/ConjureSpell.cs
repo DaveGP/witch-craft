@@ -14,7 +14,7 @@ namespace Spells.Effects
 {
 	// Terra + Forma. The building spell: shows a ghost of the chosen piece snapped to the home grid and
 	// conjures it, in the chosen colour, from materials in the satchel. Right-click opens the build catalogue
-	// (pieces, colours, the paintbrush and undo); scroll steps through pieces, Q/R rotates, Z undoes the last
+	// (pieces, colours, the paintbrush and undo); scroll steps through pieces, Q/E rotates, Z undoes the last
 	// piece and middle-click copies a built piece's type, colour and rotation.
 	public class ConjureSpell : SpellEffect, IBuildPalette
 	{
@@ -40,7 +40,7 @@ namespace Spells.Effects
 				if (piece == null)
 					return "Conjure: nothing to build yet";
 
-				return $"Conjure {piece.DisplayName} ({piece.CostSummary}) · {colourName} · scroll: next · Q/R: rotate · right-click: catalogue · Z: undo · middle-click: copy";
+				return $"Conjure {piece.DisplayName} ({piece.CostSummary}) · {colourName} · scroll: next · Q/E: rotate · right-click: catalogue · Z: undo · middle-click: copy";
 			}
 		}
 

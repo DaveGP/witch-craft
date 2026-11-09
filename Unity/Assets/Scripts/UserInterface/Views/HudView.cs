@@ -426,14 +426,14 @@ namespace UserInterface.Views
 			UpdatePrompt();
 		}
 
-		// Redrawn every frame: what E does can change without the focus changing (a moonpetal opening at dusk, a
+		// Redrawn every frame: what the interact key does can change without the focus changing (a moonpetal opening at dusk, a
 		// recruit's gift now in the satchel), and something just gathered must never stay on screen
 		private void UpdatePrompt()
 		{
 			if (focus is Object destroyed && destroyed == null || focus is { CanInteract: false })
 				focus = null;
 
-			var button = Gamepad ? "(X)" : "[E]";
+			var button = Gamepad ? "(X)" : "[R]";
 			var text = focus != null ? $"<color=#{UIFactory.Hex(UIFactory.Accent)}>{button}</color> · {focus.Prompt}" : "";
 
 			if (prompt.text == text)
@@ -450,7 +450,7 @@ namespace UserInterface.Views
 		{
 			help.text = Gamepad
 				? "Left stick move · A jump · X interact · Y broom · D-pad ready spell 1/2 · RT cast\nView satchel · Right stick click spellbook · Start menu"
-				: "WASD move · Q/R turn · Space jump · Shift sprint · E interact · F broom\n1-4 ready spell · Click cast · Tab satchel · B spellbook · J journal · Esc menu";
+				: "WASD move · Q/E turn · Space jump · Shift sprint · R interact · F broom\n1-4 ready spell · Click cast · Tab satchel · B spellbook · J journal · Esc menu";
 
 			SetFocus(focus);
 		}

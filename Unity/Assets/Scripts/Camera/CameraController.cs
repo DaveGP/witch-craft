@@ -60,7 +60,7 @@ namespace Camera
 
 		[SerializeField] private float followSharpness = 14f;
 
-		[Tooltip("Degrees a second the view turns on Q and R, for playing without a mouse")]
+		[Tooltip("Degrees a second the view turns on Q and E, for playing without a mouse")]
 		[SerializeField] private float keyTurnSpeed = 110f;
 
 		[Tooltip("How quickly the camera follows height changes in the air. Low keeps jumps from bobbing the view")]
@@ -195,7 +195,7 @@ namespace Camera
 
 			yaw += cameraInput.Look.x * sensitivity;
 
-			// Q and R belong to the spell while it's turning something
+			// Q and E belong to the spell while it's turning something
 			if (!playerContext.ScrollCaptured)
 				yaw += cameraInput.Turn * keyTurnSpeed * Time.unscaledDeltaTime;
 

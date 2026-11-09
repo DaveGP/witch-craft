@@ -79,7 +79,7 @@ namespace Controls
 				Rotate = map.AddAction("Rotate", InputActionType.Value, expectedControlLayout: "Axis");
 				Rotate.AddCompositeBinding("1DAxis")
 					.With("Negative", "<Keyboard>/q")
-					.With("Positive", "<Keyboard>/r");
+					.With("Positive", "<Keyboard>/e");
 				Rotate.AddCompositeBinding("1DAxis")
 					.With("Negative", "<Gamepad>/leftShoulder")
 					.With("Positive", "<Gamepad>/rightShoulder");
@@ -93,7 +93,7 @@ namespace Controls
 				Jump = Button("Jump", "<Keyboard>/space", "<Gamepad>/buttonSouth");
 				Sprint = Button("Sprint", "<Keyboard>/leftShift", "<Gamepad>/leftStickPress");
 				Descend = Button("Descend", "<Keyboard>/leftCtrl", "<Keyboard>/c", "<Gamepad>/buttonEast");
-				Interact = Button("Interact", "<Keyboard>/e", "<Gamepad>/buttonWest");
+				Interact = Button("Interact", "<Keyboard>/r", "<Gamepad>/buttonWest");
 				Cast = Button("Cast", "<Mouse>/leftButton", "<Gamepad>/rightTrigger");
 				AltCast = Button("AltCast", "<Mouse>/rightButton", "<Gamepad>/leftTrigger");
 				Broom = Button("Broom", "<Keyboard>/f", "<Gamepad>/buttonNorth");

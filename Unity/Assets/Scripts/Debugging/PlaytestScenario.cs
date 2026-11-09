@@ -873,7 +873,7 @@ namespace Debugging
 			report.AppendLine($"Inventory: {string.Join(", ", inventory.Items.Select(stack => stack.ToString()))}");
 		}
 
-		// The interact prompt names what E will do: a herb in reach beats Sable at the witch's feet, and once it's
+		// The interact prompt names what the interact key will do: a herb in reach beats Sable at the witch's feet, and once it's
 		// gathered the prompt changes straight away
 		private IEnumerator GatherPrompt(PlayerCharacter player)
 		{
@@ -904,7 +904,7 @@ namespace Debugging
 			var before = hud.PromptText;
 			Check($"With a herb in reach, the prompt offers it, not Sable (\"{before}\")", ReferenceEquals(hud.Focus, herb) && before.Contains(herb.Prompt));
 
-			Tap(Key.E);
+			Tap(Key.R);
 			yield return new WaitForSeconds(0.3f);
 
 			// A neighbouring herb of the same kind may take its place; this one must be gone from the prompt
@@ -1215,9 +1215,9 @@ namespace Debugging
 			movement.Teleport(oak.position + Vector3.back * 7f + Vector3.up * 0.3f);
 			yield return new WaitForSeconds(0.6f);
 
-			// Q and R turn the view by key, but turn the piece instead while Conjure is readied
+			// Q and E turn the view by key, but turn the piece instead while Conjure is readied
 			var lookYaw = (float)yawField.GetValue(cameraController);
-			Hold(Key.R);
+			Hold(Key.E);
 			yield return new WaitForSecondsRealtime(0.4f);
 			Release();
 			yield return null;
@@ -1226,7 +1226,7 @@ namespace Debugging
 			yield return new WaitForSecondsRealtime(0.4f);
 			Release();
 			yield return null;
-			Check($"R turns the view right and Q back ({turnedRight:0} degrees)", turnedRight > 10f && Mathf.Abs(Mathf.DeltaAngle(lookYaw, (float)yawField.GetValue(cameraController))) < turnedRight);
+			Check($"E turns the view right and Q back ({turnedRight:0} degrees)", turnedRight > 10f && Mathf.Abs(Mathf.DeltaAngle(lookYaw, (float)yawField.GetValue(cameraController))) < turnedRight);
 
 			var broom = player.GetComponent<IBroomController>();
 			broom.Toggle();
